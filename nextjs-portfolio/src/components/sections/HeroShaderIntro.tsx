@@ -85,7 +85,7 @@ export default function HeroShaderIntro() {
                 className="text-[9px] font-bold tracking-widest text-[var(--accent)] uppercase animate-pulse"
                 style={{ fontFamily: "var(--font-mono)" }}
               >
-                // SECURE WORKSPACE LINK INITIATING
+                {"// SECURE WORKSPACE LINK INITIATING"}
               </span>
 
               {/* Progress Count */}

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LiquidButton } from "../ui/liquid-glass-button";
+import { useMounted } from "@/lib/use-mounted";
 
 interface Project {
   id: string;
@@ -85,10 +86,7 @@ const projects: Project[] = [
 ];
 
 export default function ExpandableProjects({ activeTab = "all" }: { activeTab?: string }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
 

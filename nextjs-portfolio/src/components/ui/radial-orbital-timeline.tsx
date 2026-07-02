@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "./badge";
 import { LiquidButton } from "./liquid-glass-button";
 import { Card } from "./card";
+import { useMounted } from "@/lib/use-mounted";
 
 export interface TimelineNode {
   id: number;
@@ -69,10 +70,7 @@ export function RadialOrbitalTimeline({
   const [isAutoRotating, setIsAutoRotating] = useState(true);
   const autoRotateTimer = useRef<NodeJS.Timeout | null>(null);
 
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   const totalNodes = nodes.length;
   const radius = 120; // Radius of orbit in px
@@ -237,8 +235,6 @@ export function RadialOrbitalTimeline({
           {nodes.map((node, i) => {
             const pos = nodePositions[i];
             const isSelected = selectedIndex === i;
-            const angleRad = (i * 2 * Math.PI) / totalNodes;
-
             return (
               <button
                 key={node.id}

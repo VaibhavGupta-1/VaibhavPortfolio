@@ -9,7 +9,10 @@ export function ShaderAnimation() {
     camera: THREE.Camera
     scene: THREE.Scene
     renderer: THREE.WebGLRenderer
-    uniforms: any
+    uniforms: {
+      resolution: { value: THREE.Vector2 }
+      time: { value: number }
+    }
     animationId: number
   } | null>(null)
 

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LiquidButton } from "../ui/liquid-glass-button";
+import { useMounted } from "@/lib/use-mounted";
 
 interface Certificate {
   title: string;
@@ -54,10 +55,7 @@ const certificates: Certificate[] = [
 
 /* ── Stacked preview cards (for the bento cell) ───────────── */
 function StackedPreview() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   const previewCerts = certificates.slice(0, 3);
 
@@ -210,10 +208,7 @@ function CertificateModal({
 /* ── Exported Component ───────────────────────────────────── */
 export default function CertificatesVault() {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   const openModal = useCallback(() => setIsOpen(true), []);
   const closeModal = useCallback(() => setIsOpen(false), []);

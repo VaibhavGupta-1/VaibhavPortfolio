@@ -307,6 +307,11 @@ const ShineEffect = ({ isPressed }: { isPressed: boolean }) => {
     </div>
   );
 };
+
+const subscribeToTouchCapability = () => () => {};
+const getTouchCapability = () =>
+  "ontouchstart" in window || navigator.maxTouchPoints > 0;
+const getServerTouchCapability = () => false;
  
 export const MetalButton = React.forwardRef<
   HTMLButtonElement,
@@ -314,11 +319,11 @@ export const MetalButton = React.forwardRef<
 >(({ children, className, variant = "default", ...props }, ref) => {
   const [isPressed, setIsPressed] = React.useState(false);
   const [isHovered, setIsHovered] = React.useState(false);
-  const [isTouchDevice, setIsTouchDevice] = React.useState(false);
- 
-  React.useEffect(() => {
-    setIsTouchDevice("ontouchstart" in window || navigator.maxTouchPoints > 0);
-  }, []);
+  const isTouchDevice = React.useSyncExternalStore(
+    subscribeToTouchCapability,
+    getTouchCapability,
+    getServerTouchCapability,
+  );
  
   const buttonText = children || "Button";
   const variants = metalButtonVariants(

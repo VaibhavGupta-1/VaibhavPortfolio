@@ -12,7 +12,8 @@ import FpsTracker from "@/components/utils/FpsTracker";
 import HeroShaderIntro from "@/components/sections/HeroShaderIntro";
 import { FloatingPaths } from "@/components/ui/background-paths";
 import { LiquidButton, GlassFilter } from "@/components/ui/liquid-glass-button";
-import { useState, useCallback, useEffect } from "react";
+import { useMounted } from "@/lib/use-mounted";
+import { useState, useCallback } from "react";
 
 /* ── Lazy-load heavy 3D canvas ────────────────────────────── */
 const HeroCanvas = dynamic(() => import("@/components/canvas/HeroCanvas"), {
@@ -232,10 +233,7 @@ function StatsPanel() {
 
 /* ── About Panel ──────────────────────────────────────────── */
 function AboutPanel() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   if (!mounted) {
     return <div className="p-6 lg:p-8 h-full flex flex-col min-h-[300px]" />;
@@ -325,10 +323,7 @@ function AboutPanel() {
 /* ── Contact Panel ────────────────────────────────────────── */
 function ContactPanel() {
   const [copied, setCopied] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useMounted();
 
   const copyEmail = useCallback(() => {
     navigator.clipboard.writeText("vg1992005@gmail.com");

@@ -17,12 +17,16 @@ export default function FpsTracker({
 }) {
   const [fps, setFps] = useState(60);
   const frameTimesRef = useRef<number[]>([]);
-  const lastTimeRef = useRef(performance.now());
+  const lastTimeRef = useRef(0);
   const rafRef = useRef<number>(0);
   const lowFpsCountRef = useRef(0);
 
   useEffect(() => {
     const tick = (now: number) => {
+      if (lastTimeRef.current === 0) {
+        lastTimeRef.current = now;
+      }
+
       const delta = now - lastTimeRef.current;
       lastTimeRef.current = now;
 

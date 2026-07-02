@@ -156,7 +156,8 @@ function Particles({ count = 60 }: { count?: number }) {
   const points = useMemo(() => {
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count * 3; i++) {
-      positions[i] = (Math.random() - 0.5) * 20;
+      const hash = Math.sin((i + 1) * 12.9898) * 43758.5453;
+      positions[i] = (hash - Math.floor(hash) - 0.5) * 20;
     }
     return positions;
   }, [count]);
