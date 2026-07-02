@@ -38,6 +38,12 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="noise-overlay min-h-full flex flex-col relative z-[1]">
+        <noscript>
+          <style>{`
+            /* Hide WebGL intro when JS is disabled */
+            .relative.w-full.h-screen { display: none !important; }
+          `}</style>
+        </noscript>
         {children}
       </body>
     </html>

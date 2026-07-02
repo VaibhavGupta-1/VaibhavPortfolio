@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LiquidButton } from "../ui/liquid-glass-button";
-import { useMounted } from "@/lib/use-mounted";
+
 
 interface Certificate {
   title: string;
@@ -55,8 +55,6 @@ const certificates: Certificate[] = [
 
 /* ── Stacked preview cards (for the bento cell) ───────────── */
 function StackedPreview() {
-  const mounted = useMounted();
-
   const previewCerts = certificates.slice(0, 3);
 
   const cardStyles = [
@@ -64,10 +62,6 @@ function StackedPreview() {
     "rotate-0 translate-y-[3px] z-20 shadow-[0_2px_12px_rgba(0,0,0,0.3)]",
     "rotate-[4deg] translate-y-[6px] z-10 shadow-[0_2px_12px_rgba(0,0,0,0.3)]",
   ];
-
-  if (!mounted) {
-    return <div className="relative w-full h-[120px]" />;
-  }
 
   return (
     <div className="relative w-full h-[120px] flex items-center justify-center">
@@ -208,14 +202,9 @@ function CertificateModal({
 /* ── Exported Component ───────────────────────────────────── */
 export default function CertificatesVault() {
   const [isOpen, setIsOpen] = useState(false);
-  const mounted = useMounted();
 
   const openModal = useCallback(() => setIsOpen(true), []);
   const closeModal = useCallback(() => setIsOpen(false), []);
-
-  if (!mounted) {
-    return <div className="p-6 lg:p-8 h-full flex flex-col min-h-[300px]" />;
-  }
 
   return (
     <>

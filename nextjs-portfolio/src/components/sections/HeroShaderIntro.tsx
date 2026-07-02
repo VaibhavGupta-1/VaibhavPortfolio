@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 const ShaderAnimation = dynamic(
@@ -30,11 +30,29 @@ const ChevronDown = (props: React.SVGProps<SVGSVGElement>) => (
 export default function HeroShaderIntro() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [canSkip, setCanSkip] = useState(false);
 
-  // 1. Loading timer (3.5-second preloader)
+  // 0. Check WebGL support — if unavailable, skip the loader entirely
   useEffect(() => {
-    const duration = 3500; // 3.5 seconds
-    const intervalTime = 35;
+    try {
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+      if (!gl) {
+        setLoading(false);
+        setProgress(100);
+      }
+    } catch {
+      setLoading(false);
+      setProgress(100);
+    }
+  }, []);
+
+  // 1. Loading timer (2.5-second preloader)
+  useEffect(() => {
+    if (!loading) return;
+
+    const duration = 2500; // 2.5 seconds
+    const intervalTime = 25;
     const steps = duration / intervalTime;
     let currentStep = 0;
 
@@ -50,9 +68,21 @@ export default function HeroShaderIntro() {
     }, intervalTime);
 
     return () => clearInterval(timer);
+  }, [loading]);
+
+  // 2. Show skip button after 500ms
+  useEffect(() => {
+    const skipTimer = setTimeout(() => setCanSkip(true), 500);
+    return () => clearTimeout(skipTimer);
   }, []);
 
-  // 2. Click scroll logic
+  // 3. Skip handler
+  const handleSkip = useCallback(() => {
+    setLoading(false);
+    setProgress(100);
+  }, []);
+
+  // 4. Click scroll logic
   const handleExplore = () => {
     const target = document.getElementById("portfolio-workspace");
     if (target) {
@@ -113,6 +143,17 @@ export default function HeroShaderIntro() {
                 <span>GLSL_FRAG: caustics_refraction_waves</span>
                 <span>CORE_CALIBRATION: ACTIVE</span>
               </div>
+
+              {/* Skip button */}
+              {canSkip && (
+                <button
+                  onClick={handleSkip}
+                  className="mt-4 text-[10px] font-bold tracking-widest text-zinc-500 hover:text-white uppercase transition-colors duration-300 cursor-pointer"
+                  style={{ fontFamily: "var(--font-mono)" }}
+                >
+                  SKIP INTRO →
+                </button>
+              )}
             </div>
           </motion.div>
         )}

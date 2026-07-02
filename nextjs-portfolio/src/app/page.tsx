@@ -12,7 +12,7 @@ import FpsTracker from "@/components/utils/FpsTracker";
 import HeroShaderIntro from "@/components/sections/HeroShaderIntro";
 import { FloatingPaths } from "@/components/ui/background-paths";
 import { LiquidButton, GlassFilter } from "@/components/ui/liquid-glass-button";
-import { useMounted } from "@/lib/use-mounted";
+import { useGitHubStats } from "@/lib/github";
 import { useState, useCallback } from "react";
 
 /* ── Lazy-load heavy 3D canvas ────────────────────────────── */
@@ -66,16 +66,25 @@ function Navbar() {
 
         <div className="hidden md:flex items-center gap-6 text-sm text-[var(--text-secondary)]">
           {["Experience", "Projects", "Achievements", "Contact"].map(
-            (item) => (
-              <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className="hover:text-[var(--accent)] transition-colors duration-300"
-                id={`nav-${item.toLowerCase()}`}
-              >
-                {item}
-              </a>
-            )
+            (item) => {
+              const anchorMap: Record<string, string> = {
+                experience: "experience",
+                projects: "projects",
+                achievements: "achievements",
+                contact: "contact",
+              };
+              const href = anchorMap[item.toLowerCase()] || item.toLowerCase();
+              return (
+                <a
+                  key={item}
+                  href={`#${href}`}
+                  className="hover:text-[var(--accent)] transition-colors duration-300"
+                  id={`nav-${item.toLowerCase()}`}
+                >
+                  {item}
+                </a>
+              );
+            }
           )}
         </div>
 
@@ -199,46 +208,51 @@ function SkillsMarquee() {
   );
 }
 
-/* ── Stats Row ────────────────────────────────────────────── */
 function StatsPanel() {
+  const ghStats = useGitHubStats();
+
   const stats = [
-    { label: "Projects", value: "6+", icon: "📂" },
-    { label: "Merged PRs", value: "6+", icon: "🔥" },
+    { label: "Projects", value: ghStats ? `${ghStats.totalRepos}` : "6+", icon: "📂" },
+    { label: "Stars", value: ghStats ? `${ghStats.totalStars}` : "—", icon: "⭐" },
     { label: "Internships", value: "3", icon: "💼" },
   ];
 
   return (
-    <div className="p-6 h-full flex items-center justify-around">
-      {stats.map((s) => (
-        <motion.div
-          key={s.label}
-          className="text-center"
-          initial={{ opacity: 0, scale: 0.8 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-        >
-          <span className="text-2xl mb-1 block">{s.icon}</span>
-          <span
-            className="text-2xl font-bold text-[var(--text-primary)] block"
-            style={{ fontFamily: "var(--font-outfit)" }}
+    <div className="p-6 h-full flex flex-col justify-center">
+      <div className="flex items-center justify-around flex-1">
+        {stats.map((s) => (
+          <motion.div
+            key={s.label}
+            className="text-center"
+            initial={{ opacity: 0, scale: 0.8 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
           >
-            {s.value}
+            <span className="text-2xl mb-1 block">{s.icon}</span>
+            <span
+              className="text-2xl font-bold text-[var(--text-primary)] block"
+              style={{ fontFamily: "var(--font-outfit)" }}
+            >
+              {s.value}
+            </span>
+            <span className="text-xs text-[var(--text-muted)]">{s.label}</span>
+          </motion.div>
+        ))}
+      </div>
+      {ghStats && (
+        <div className="flex items-center justify-center gap-1.5 mt-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="text-[8px] font-mono text-zinc-500 uppercase tracking-wider">
+            Live from GitHub
           </span>
-          <span className="text-xs text-[var(--text-muted)]">{s.label}</span>
-        </motion.div>
-      ))}
+        </div>
+      )}
     </div>
   );
 }
 
 /* ── About Panel ──────────────────────────────────────────── */
 function AboutPanel() {
-  const mounted = useMounted();
-
-  if (!mounted) {
-    return <div className="p-6 lg:p-8 h-full flex flex-col min-h-[300px]" />;
-  }
-
   return (
     <div className="p-6 lg:p-8 h-full flex flex-col justify-center">
       <div className="flex items-center gap-3 mb-4">
@@ -323,17 +337,14 @@ function AboutPanel() {
 /* ── Contact Panel ────────────────────────────────────────── */
 function ContactPanel() {
   const [copied, setCopied] = useState(false);
-  const mounted = useMounted();
 
   const copyEmail = useCallback(() => {
-    navigator.clipboard.writeText("vg1992005@gmail.com");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText("vg1992005@gmail.com");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   }, []);
-
-  if (!mounted) {
-    return <div className="p-6 lg:p-8 h-full flex flex-col min-h-[300px]" />;
-  }
 
   return (
     <div className="p-6 lg:p-8 h-full flex flex-col justify-center items-center text-center">
@@ -416,7 +427,7 @@ export default function Home() {
 
     /* Row 4: Open Source (2 cols) + Hackathons (1 col) + Certificates (1 col) */
     {
-      id: "opensource",
+      id: "achievements",
       content: <OpenSourceMilestones />,
       className: "col-span-1 md:col-span-2 min-h-[440px]",
       glareColor: "34,211,238",

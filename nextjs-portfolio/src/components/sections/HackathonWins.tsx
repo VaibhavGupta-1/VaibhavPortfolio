@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useMounted } from "@/lib/use-mounted";
+
 
 const hackathons = [
   {
@@ -27,11 +27,6 @@ const hackathons = [
 ];
 
 export default function HackathonWins() {
-  const mounted = useMounted();
-
-  if (!mounted) {
-    return <div className="p-6 lg:p-8 h-full flex flex-col min-h-[300px]" />;
-  }
 
   return (
     <div className="p-6 lg:p-8 h-full flex flex-col">

@@ -104,7 +104,7 @@ export default function BentoGrid({ items }: BentoGridProps) {
       viewport={{ once: true, amount: 0.05 }}
     >
       {items.map((item) => (
-        <motion.div key={item.id} variants={itemVariants} className={item.className}>
+        <motion.div key={item.id} id={item.id} variants={itemVariants} className={item.className}>
           <GlareCard
             className="h-full w-full"
             glareColor={item.glareColor}
