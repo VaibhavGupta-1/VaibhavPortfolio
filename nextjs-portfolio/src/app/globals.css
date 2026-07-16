@@ -322,3 +322,9 @@ body::after {
 .animate-slow-bob {
   animation: slow-bob 2.5s ease-in-out infinite;
 }
+
+@media (pointer: fine) {
+  * {
+    cursor: none !important;
+  }
+}
