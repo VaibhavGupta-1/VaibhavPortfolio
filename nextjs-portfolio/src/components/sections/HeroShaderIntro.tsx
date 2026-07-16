@@ -31,21 +31,27 @@ export default function HeroShaderIntro() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
   const [canSkip, setCanSkip] = useState(false);
+  const completeIntro = useCallback(() => {
+    setLoading(false);
+    setProgress(100);
+  }, []);
 
   // 0. Check WebGL support — if unavailable, skip the loader entirely
   useEffect(() => {
+    let rafId = 0;
     try {
       const canvas = document.createElement("canvas");
       const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
       if (!gl) {
-        setLoading(false);
-        setProgress(100);
+        rafId = requestAnimationFrame(completeIntro);
       }
     } catch {
-      setLoading(false);
-      setProgress(100);
+      rafId = requestAnimationFrame(completeIntro);
     }
-  }, []);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [completeIntro]);
 
   // 1. Loading timer (2.5-second preloader)
   useEffect(() => {
@@ -78,9 +84,8 @@ export default function HeroShaderIntro() {
 
   // 3. Skip handler
   const handleSkip = useCallback(() => {
-    setLoading(false);
-    setProgress(100);
-  }, []);
+    completeIntro();
+  }, [completeIntro]);
 
   // 4. Click scroll logic
   const handleExplore = () => {

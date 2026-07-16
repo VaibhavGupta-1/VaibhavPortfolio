@@ -1,9 +1,7 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { LiquidButton } from "../ui/liquid-glass-button";
-
 
 interface Certificate {
   title: string;
@@ -12,9 +10,20 @@ interface Certificate {
   icon: string;
   color: string;
   description: string;
+  url: string;
 }
 
 const certificates: Certificate[] = [
+  {
+    title: "Introduction to Android Mobile Application Development",
+    issuer: "Meta (via Coursera)",
+    date: "Feb 2025",
+    icon: "🤖",
+    color: "#3ddc84",
+    description:
+      "Core fundamentals of Android UI/UX, layouts, activity life cycles, and Kotlin-based application architecture.",
+    url: "https://www.coursera.org/account/accomplishments/verify/7QS502LW6KMP",
+  },
   {
     title: "AWS Academy Cloud Foundations",
     issuer: "Amazon Web Services",
@@ -23,242 +32,126 @@ const certificates: Certificate[] = [
     color: "#ff9900",
     description:
       "AWS Academy Graduate certification covering core cloud concepts, AWS services, security, architecture, pricing, and support.",
+    url: "https://www.credly.com/badges/2f308025-18ce-405a-b4a1-4c5f6f52855a/linked_in_profile",
   },
   {
     title: "Generative AI Virtual Internship",
     issuer: "IBM",
-    date: "2025",
+    date: "Jul 2024",
     icon: "🧠",
-    color: "#0f62fe",
+    color: "#a78bfa",
     description:
       "Applied Generative AI virtual internship focused on building and deploying real-world generative AI solutions using IBM tools and frameworks.",
+    url: "https://courses.ibmmooc.skillsnetwork.site/certificates/f942b714eef646b98be214e555bc60a5",
   },
   {
-    title: "Hacktoberfest 2025 Supercontributor",
-    issuer: "DigitalOcean / GitHub",
-    date: "Oct 2025",
-    icon: "🎃",
-    color: "#ff6f00",
+    title: "Introduction to Internet of Things",
+    issuer: "IIT Kharagpur (NPTEL)",
+    date: "Sep 2024",
+    icon: "🔌",
+    color: "#22d3ee",
     description:
-      "Ranked among the first 10,000 global contributors with 6+ merged pull requests to open-source Android and Kotlin projects.",
+      "Comprehensive curriculum covering IoT networking protocols, sensor integration, cloud analytics, and industrial implementations.",
+    url: "https://drive.google.com/file/d/1J6Ava2M9Lmw06WVb8jsR2lTUq85kBnqJ/view?usp=drivesdk",
   },
   {
-    title: "MetaBrainz Open Source Contributor",
-    issuer: "MetaBrainz Foundation",
-    date: "2025",
-    icon: "🎵",
-    color: "#eb743b",
+    title: "Data Analytics with Python",
+    issuer: "IIT Roorkee (NPTEL)",
+    date: "Mar 2024",
+    icon: "📊",
+    color: "#60a5fa",
     description:
-      "Merged PR contributor to the ListenBrainz Android app ecosystem, fixing UI inconsistencies in the feed component and improving state handling logic.",
+      "Advanced data analytics methods, data cleaning, visualization, statistical modeling, and machine learning using Python libraries.",
+    url: "https://drive.google.com/file/d/1JgTDAV_Eli4mUos6L7oKMYB2Gt7UWw84/view?usp=drivesdk",
+  },
+  {
+    title: "Introduction to Industry 4.0 and Industrial IIoT",
+    issuer: "IIT Kharagpur (NPTEL)",
+    date: "Sep 2024",
+    icon: "🏭",
+    color: "#fb923c",
+    description:
+      "Smart manufacturing, industrial internet of things (IIoT), cyber-physical systems, and industrial digitalization trends.",
+    url: "https://drive.google.com/file/d/1JYNeWEdsv9caKmBVF66de8aFf-vpNVkF/view?usp=drivesdk",
   },
 ];
 
-/* ── Stacked preview cards (for the bento cell) ───────────── */
-function StackedPreview() {
-  const previewCerts = certificates.slice(0, 3);
-
-  const cardStyles = [
-    "rotate-[-4deg] translate-y-0 z-30 shadow-[0_2px_12px_rgba(0,0,0,0.3)]",
-    "rotate-0 translate-y-[3px] z-20 shadow-[0_2px_12px_rgba(0,0,0,0.3)]",
-    "rotate-[4deg] translate-y-[6px] z-10 shadow-[0_2px_12px_rgba(0,0,0,0.3)]",
-  ];
-
+export default function CertificatesVault() {
   return (
-    <div className="relative w-full h-[120px] flex items-center justify-center">
-      {previewCerts.map((cert, i) => (
-        <div
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+      {certificates.map((cert, i) => (
+        <motion.div
           key={cert.title}
-          className={`absolute w-[200px] h-[72px] rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]/80 backdrop-blur-sm p-3 transition-all duration-500 hover:scale-105 ${
-            cardStyles[i] || ""
-          }`}
-          suppressHydrationWarning
+          className="rounded-2xl p-5 border border-white/[0.06] bg-zinc-900/40 hover:bg-zinc-900/60 transition-all duration-400 group flex flex-col justify-between h-full relative overflow-hidden"
+          style={{
+            boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.05)`,
+          }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{
+            delay: i * 0.08,
+            type: "spring",
+            stiffness: 150,
+            damping: 20,
+          }}
+          whileHover={{ y: -3 }}
         >
-          <div className="flex items-center gap-2">
-            <span className="text-lg">{cert.icon}</span>
-            <div className="min-w-0">
-              <p className="text-[10px] font-medium text-[var(--text-primary)] truncate">
-                {cert.title}
-              </p>
-              <p className="text-[9px] text-[var(--text-muted)] truncate">
-                {cert.issuer}
-              </p>
+          {/* Subtle colored glow overlay in background on hover */}
+          <div
+            className="absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500"
+            style={{ backgroundColor: cert.color }}
+          />
+
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <span
+                className="text-3xl w-12 h-12 rounded-xl flex items-center justify-center bg-zinc-950/50 border border-white/[0.04]"
+                style={{
+                  boxShadow: `0 4px 12px rgba(0,0,0,0.2)`,
+                }}
+              >
+                {cert.icon}
+              </span>
+              <span
+                className="text-[10px] font-medium px-2.5 py-0.5 rounded-full border tracking-wide"
+                style={{
+                  color: cert.color,
+                  borderColor: `${cert.color}25`,
+                  background: `${cert.color}08`,
+                }}
+              >
+                Issued {cert.date}
+              </span>
             </div>
+
+            <h4 className="text-sm font-semibold text-white tracking-tight leading-snug group-hover:text-[var(--accent)] transition-colors mb-1.5">
+              {cert.title}
+            </h4>
+            <p className="text-[11px] font-mono text-[var(--accent-alt)] font-medium uppercase tracking-wider mb-3">
+              {cert.issuer}
+            </p>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-6">
+              {cert.description}
+            </p>
           </div>
-        </div>
+
+          <a
+            href={cert.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full inline-block mt-auto"
+            id={`cert-verify-${cert.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
+          >
+            <LiquidButton
+              size="sm"
+              className="w-full py-2.5 text-xs font-semibold rounded-xl bg-zinc-950/60 text-zinc-300 border border-white/[0.06] hover:text-white hover:border-[var(--accent)]/30 hover:shadow-[0_0_12px_rgba(167,139,250,0.15)] transition-all duration-300"
+            >
+              Verify Credential →
+            </LiquidButton>
+          </a>
+        </motion.div>
       ))}
     </div>
-  );
-}
-
-/* ── Full-screen modal ────────────────────────────────────── */
-function CertificateModal({
-  onClose,
-}: {
-  onClose: () => void;
-}) {
-  return (
-    <motion.div
-      className="fixed inset-0 z-[200] flex items-center justify-center px-4"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-    >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-zinc-950/40"
-        style={{
-          backdropFilter: "blur(24px)",
-          WebkitBackdropFilter: "blur(24px)",
-        }}
-        onClick={onClose}
-      />
-
-      {/* Modal content */}
-      <motion.div
-        className="relative z-10 w-full max-w-2xl glass glass-glow p-6 lg:p-8"
-        initial={{ scale: 0.92, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.92, y: 20 }}
-        transition={{ type: "spring" as const, stiffness: 300, damping: 30 }}
-      >
-        {/* Close button */}
-        <LiquidButton
-          onClick={onClose}
-          size="icon"
-          className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-[var(--bg-tertiary)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-          id="cert-modal-close"
-        >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </LiquidButton>
-
-        {/* Header */}
-        <h2
-          className="text-xl font-bold mb-1"
-          style={{ fontFamily: "var(--font-outfit)" }}
-        >
-          Certifications & Credentials
-        </h2>
-        <p className="text-sm text-[var(--text-muted)] mb-6">
-          Verified technical certifications and community recognitions
-        </p>
-
-        {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {certificates.map((cert, i) => (
-            <motion.div
-              key={cert.title}
-              className="rounded-xl p-4 border border-[var(--border)] bg-[var(--bg-primary)]/50 hover:border-[var(--border-glow)] transition-all duration-400 group animate-shimmer"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08, type: "spring" as const, stiffness: 200 }}
-            >
-              <div className="flex items-start gap-3">
-                <span className="text-2xl shrink-0">{cert.icon}</span>
-                <div className="min-w-0">
-                  <h4 className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
-                    {cert.title}
-                  </h4>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                    {cert.issuer}
-                  </p>
-                  <p className="text-[11px] text-[var(--text-secondary)] mt-2 leading-relaxed">
-                    {cert.description}
-                  </p>
-                  <div className="flex items-center justify-between mt-2.5">
-                    <span
-                      className="text-[10px] font-medium px-2 py-0.5 rounded-full border"
-                      style={{
-                        color: cert.color,
-                        borderColor: `${cert.color}30`,
-                        background: `${cert.color}10`,
-                      }}
-                    >
-                      Issued {cert.date}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-/* ── Exported Component ───────────────────────────────────── */
-export default function CertificatesVault() {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const openModal = useCallback(() => setIsOpen(true), []);
-  const closeModal = useCallback(() => setIsOpen(false), []);
-
-  return (
-    <>
-      <div className="p-6 lg:p-8 h-full flex flex-col">
-        {/* Header */}
-        <div className="mb-4">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
-              <svg
-                className="w-4 h-4 text-amber-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
-                />
-              </svg>
-            </div>
-            <h3
-              className="text-lg font-semibold"
-              style={{ fontFamily: "var(--font-outfit)" }}
-            >
-              Certifications
-            </h3>
-          </div>
-          <p className="text-sm text-[var(--text-muted)]">
-            Verified credentials & recognitions
-          </p>
-        </div>
-
-        {/* Stacked cards */}
-        <div className="flex-1 flex items-center justify-center">
-          <StackedPreview />
-        </div>
-
-        {/* CTA button */}
-        <LiquidButton
-          onClick={openModal}
-          variant="default"
-          className="mt-4 w-full py-2.5 text-sm font-medium rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 hover:bg-[var(--accent)]/20 hover:border-[var(--accent)]/40 hover:shadow-lg hover:shadow-[var(--accent)]/10 transition-all duration-300 cursor-pointer"
-          id="cert-view-all"
-        >
-          View All →
-        </LiquidButton>
-      </div>
-
-      {/* Modal */}
-      <AnimatePresence>
-        {isOpen && <CertificateModal onClose={closeModal} />}
-      </AnimatePresence>
-    </>
   );
 }

@@ -56,7 +56,7 @@ export const LANGUAGE_COLORS: Record<string, string> = {
 
 /* ── Project color palette (cycled for auto-discovered repos) */
 const COLOR_PALETTE = [
-  "#a78bfa", "#22d3ee", "#f472b6", "#fbbf24",
+  "#3ddc84", "#a3e635", "#34d399", "#fbbf24",
   "#34d399", "#60a5fa", "#fb923c", "#e879f9",
 ];
 
@@ -86,7 +86,7 @@ export const REPO_METADATA: Record<string, RepoMetadata> = {
     description:
       "Production-grade real-time cross-device file transfer app that moves files between completely unlinked devices over the public internet. Built with a reactive architecture using Firebase Firestore for signaling and Supabase Storage for file persistence, with chunked upload/download progress tracking.",
     tech: ["Kotlin", "Jetpack Compose", "Firebase Firestore", "Supabase Storage"],
-    color: "#a78bfa",
+    color: "#3ddc84",
     category: "android",
   },
   Maatritva: {
@@ -123,6 +123,24 @@ export const REPO_METADATA: Record<string, RepoMetadata> = {
       "A sleek Android weather app built with Jetpack Compose & Retrofit. Features real-time forecasts, clean UI, and location-based weather using the OpenWeather API.",
     tech: ["Kotlin", "Jetpack Compose", "Retrofit", "MVVM"],
     color: "#60a5fa",
+    category: "android",
+  },
+  "TodoApp-Android-app": {
+    icon: "📝",
+    tagline: "Offline-first task manager with Clean Architecture & Hilt",
+    description:
+      "An offline-first task manager app built using Jetpack Compose, Room DB, Flow, Clean Architecture, and Dagger-Hilt for state-of-the-art Android development practices.",
+    tech: ["Kotlin", "Jetpack Compose", "Room DB", "Hilt DI"],
+    color: "#fbbf24",
+    category: "android",
+  },
+  MyCamera: {
+    icon: "📷",
+    tagline: "High-performance camera app using Jetpack CameraX",
+    description:
+      "A high-performance custom camera application utilizing Jetpack CameraX to provide custom capture modes, image analysis, and real-time filter previews.",
+    tech: ["Kotlin", "CameraX", "Jetpack Compose"],
+    color: "#22d3ee",
     category: "android",
   },
 };

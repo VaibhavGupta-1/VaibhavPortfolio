@@ -8,9 +8,15 @@ interface GlareCardProps {
   children: ReactNode;
   className?: string;
   glareColor?: string;
+  disableHoverScale?: boolean;
 }
 
-function GlareCard({ children, className = "", glareColor = "167,139,250" }: GlareCardProps) {
+function GlareCard({
+  children,
+  className = "",
+  glareColor = "167,139,250",
+  disableHoverScale = false,
+}: GlareCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [glarePos, setGlarePos] = useState({ x: 50, y: 50 });
   const [isHovered, setIsHovered] = useState(false);
@@ -30,7 +36,7 @@ function GlareCard({ children, className = "", glareColor = "167,139,250" }: Gla
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={`glass glass-hover relative overflow-hidden group ${className}`}
-      whileHover={{ scale: 1.01 }}
+      whileHover={disableHoverScale ? {} : { scale: 1.01 }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
     >
       {/* Glare overlay */}
@@ -53,7 +59,7 @@ function GlareCard({ children, className = "", glareColor = "167,139,250" }: Gla
           }}
         />
       )}
-      <div className="relative z-20">{children}</div>
+      <div className="relative z-20 h-full w-full">{children}</div>
     </motion.div>
   );
 }
@@ -64,6 +70,7 @@ interface BentoItemConfig {
   content: ReactNode;
   className?: string;
   glareColor?: string;
+  disableHoverScale?: boolean;
 }
 
 interface BentoGridProps {
@@ -108,6 +115,7 @@ export default function BentoGrid({ items }: BentoGridProps) {
           <GlareCard
             className="h-full w-full"
             glareColor={item.glareColor}
+            disableHoverScale={item.disableHoverScale}
           >
             {item.content}
           </GlareCard>

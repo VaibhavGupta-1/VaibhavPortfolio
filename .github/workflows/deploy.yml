@@ -44,6 +44,13 @@ jobs:
       - name: Build static export
         run: npm run build
 
+      - name: Verify build output
+        run: |
+          if [ ! -f out/index.html ]; then
+            echo "Error: out/index.html not found!"
+            exit 1
+          fi
+
       - name: Disable Jekyll
         run: touch out/.nojekyll
 

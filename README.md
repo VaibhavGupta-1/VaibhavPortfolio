@@ -1,67 +1,107 @@
 # 🌐 Vaibhav's Portfolio Website
 
-Welcome to my personal portfolio website! This site showcases my projects, skills, achievements, and a little about who I am. Built with 💻 HTML and CSS, it's designed to give visitors a glimpse into my tech journey and provide a way to connect with me professionally.
+A premium, interactive, and highly optimized developer portfolio website built with modern technologies including Next.js, React 19, TypeScript, Tailwind CSS v4, Three.js (WebGL shaders via `@react-three/fiber`), and Framer Motion.
 
 ## 🚀 Live Demo
 
-🔗 [Visit the Portfolio](https://vaibhavgupta-1.github.io/VaibhavPortfolio/)
-
-## 📌 Features
-
-- 🧑‍💻 About Me section
-- 📂 Projects and Work Showcase
-- 🛠️ Tech Stack Highlights
-- 📫 Contact Information
-- 🔗 Social Media Links
-
-## 🛠️ Tech Stack
-
-- **HTML5**
-- **CSS3**
-- Responsive Design Principles
-
-## 📷 Screenshots
-
-<img width="1470" alt="image" src="https://github.com/user-attachments/assets/c359813b-fe8a-4fa8-b0ac-c7d52da8b834" />
-<img width="1470" alt="image" src="https://github.com/user-attachments/assets/003db6f8-96fd-40d5-a425-43c741bfeea6" />
-<img width="1470" alt="image" src="https://github.com/user-attachments/assets/fe22a3c3-b5a7-439d-a918-0d9df48ae5d4" />
-
-
-> Replace with actual screenshots from your project if available
-
-## 📁 Folder Structure
-
-VaibhavPortfolio/ │ ├── assets/ # Images and icons used ├── css/ # Stylesheets ├── index.html # Main HTML page └── README.md # Project documentation
-
-
-## 📌 How to Use
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/VaibhavGupta-1/VaibhavPortfolio.git
-Open index.html in your preferred browser.
-
-✨ Future Improvements
-Add dark mode toggle
-
-Make sections dynamic using JavaScript
-
-Host on a custom domain
-
-Improve accessibility (ARIA tags, color contrast)
-
-🙌 Acknowledgements
-Thanks to everyone who supported me on my web development journey! Feedback is always welcome. 😊
-
-📬 Connect With Me
-LinkedIn: [Vaibhav Gupta](https://www.linkedin.com/in/vaibhav-gupta-5404ba302/)
-
-GitHub: VaibhavGupta-1
-
-Email: vg1992005@gmail.com
-
-🧠 “Building is learning.” – This portfolio is a living document of my growth.
+🔗 **[Visit the Portfolio](https://vaibhavgupta-1.github.io/VaibhavPortfolio/)**
 
 ---
 
-Let me know if you’d like to add any special sections like "Inspiration", a logo, or custom badges!
+## 🛠️ Tech Stack & Key Technologies
+
+- **Framework:** [Next.js 16 (App Router)](https://nextjs.org/)
+- **UI & Logic:** [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/) with a curated Dark Mode design system
+- **3D & Shaders:** [Three.js](https://threejs.org/) with `@react-three/fiber` and `@react-three/drei`
+- **Animations:** [Framer Motion](https://www.framer.com/motion/) for smooth interactive transitions and micro-animations
+- **CI/CD:** GitHub Actions for automated static export build, linting validation, and deployment to GitHub Pages
+
+---
+
+## 📁 Repository Structure
+
+```text
+VaibhavPortfolio/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml          # GitHub Actions deployment workflow
+├── nextjs-portfolio/
+│   ├── public/                 # Static assets (images, icons)
+│   ├── src/
+│   │   ├── app/                # Next.js App Router (pages & layout)
+│   │   ├── components/
+│   │   │   └── sections/       # HeroShaderIntro, OpenSourceMilestones, etc.
+│   │   └── lib/                # Shared utilities & state (GitHub API hook)
+│   ├── DESIGN.md               # Design tokens, colors, glassmorphism specs
+│   ├── tsconfig.json           # TypeScript configuration
+│   ├── next.config.ts          # Next.js configuration
+│   └── package.json            # Scripts & dependencies
+├── PROJECT_AUDIT.md            # Project status and audit history
+└── README.md                   # This root documentation
+```
+
+---
+
+## 💻 Local Development
+
+Follow these steps to run the portfolio website locally:
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/VaibhavGupta-1/VaibhavPortfolio.git
+   cd VaibhavPortfolio
+   ```
+
+2. **Navigate to the Next.js project:**
+   ```bash
+   cd nextjs-portfolio
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+5. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+
+6. **Open in browser:**
+   Open [http://localhost:3000](http://localhost:3000) to view the application.
+
+---
+
+## 🚀 Build & Deployment Flow
+
+This project is configured for automated static deployment via GitHub Actions to GitHub Pages.
+
+### How it Works:
+1. **GitHub Workflow:** Every push to the `main` branch triggers the GitHub Actions workflow in [deploy.yml](file://.github/workflows/deploy.yml).
+2. **Build Process:**
+   - Installs dependencies with `npm ci`.
+   - Runs `npm run lint` to enforce code quality.
+   - Runs `npm run build` to generate a static export.
+   - Verifies the build output (asserting `out/index.html` exists).
+   - Uploads `out` as a pages artifact and deploys it.
+
+### Required GitHub Settings:
+To ensure GitHub Pages displays the website correctly instead of rendering the root README:
+1. Go to repository **Settings** on GitHub.
+2. Select **Pages** under the "Code and automation" section.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+
+---
+
+## 🎨 Design System
+
+The application relies on a modern glassmorphic dark-theme design. Details on custom typography (`Outfit`, `Inter`, `Geist Mono`), custom transitions, color tokens (`zinc-950`, `violet-400`, `cyan-400`), and spacing rules are documented in [DESIGN.md](file://nextjs-portfolio/DESIGN.md).
+
+---
+
+## 📬 Connect With Me
+
+- **LinkedIn:** [Vaibhav Gupta](https://www.linkedin.com/in/vaibhav-gupta-5404ba302/)
+- **GitHub:** [@VaibhavGupta-1](https://github.com/VaibhavGupta-1)
+- **Email:** vg1992005@gmail.com

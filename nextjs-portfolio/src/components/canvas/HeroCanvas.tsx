@@ -48,9 +48,9 @@ function DeviceMockup() {
     ctx.fillRect(0, 0, 512, 1024);
 
     // Glowing accent line
-    ctx.strokeStyle = "#a78bfa";
+    ctx.strokeStyle = "#3ddc84";
     ctx.lineWidth = 3;
-    ctx.shadowColor = "#a78bfa";
+    ctx.shadowColor = "#3ddc84";
     ctx.shadowBlur = 20;
     ctx.beginPath();
     ctx.moveTo(60, 200);
@@ -80,7 +80,7 @@ function DeviceMockup() {
     ctx.fill();
 
     // Status bar dots
-    ctx.fillStyle = "#a78bfa";
+    ctx.fillStyle = "#3ddc84";
     ctx.beginPath();
     ctx.arc(256, 120, 24, 0, Math.PI * 2);
     ctx.fill();
@@ -121,7 +121,7 @@ function DeviceMockup() {
           <planeGeometry args={[2.1, 4.2]} />
           <meshStandardMaterial
             map={screenTexture}
-            emissive="#a78bfa"
+            emissive="#3ddc84"
             emissiveIntensity={0.05}
             toneMapped={false}
           />
@@ -138,8 +138,8 @@ function DeviceMockup() {
           <mesh key={i} position={[0, 0, z]}>
             <torusGeometry args={[2.6, 0.01, 8, 64]} />
             <meshStandardMaterial
-              color="#a78bfa"
-              emissive="#a78bfa"
+              color="#3ddc84"
+              emissive="#3ddc84"
               emissiveIntensity={0.5}
               transparent
               opacity={0.15}
@@ -180,7 +180,7 @@ function Particles({ count = 60 }: { count?: number }) {
       </bufferGeometry>
       <pointsMaterial
         size={0.03}
-        color="#a78bfa"
+        color="#3ddc84"
         transparent
         opacity={0.6}
         sizeAttenuation
@@ -215,8 +215,8 @@ export default function HeroCanvas() {
         >
           <ambientLight intensity={0.3} />
           <directionalLight position={[5, 5, 5]} intensity={0.8} />
-          <pointLight position={[-3, -3, 2]} color="#22d3ee" intensity={0.4} />
-          <pointLight position={[3, 3, 2]} color="#a78bfa" intensity={0.4} />
+          <pointLight position={[-3, -3, 2]} color="#a3e635" intensity={0.4} />
+          <pointLight position={[3, 3, 2]} color="#3ddc84" intensity={0.4} />
 
           <DeviceMockup />
           <Particles />
@@ -225,12 +225,12 @@ export default function HeroCanvas() {
             {/* Top glowing studio panel */}
             <mesh position={[0, 5, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 12, 1]}>
               <planeGeometry />
-              <meshBasicMaterial color="#a78bfa" toneMapped={false} />
+              <meshBasicMaterial color="#3ddc84" toneMapped={false} />
             </mesh>
             {/* Right side fill light panel */}
             <mesh position={[5, 0, 2]} rotation={[0, -Math.PI / 2, 0]} scale={[10, 10, 1]}>
               <planeGeometry />
-              <meshBasicMaterial color="#22d3ee" toneMapped={false} />
+              <meshBasicMaterial color="#a3e635" toneMapped={false} />
             </mesh>
             {/* Left side accent light panel */}
             <mesh position={[-5, 0, -2]} rotation={[0, Math.PI / 2, 0]} scale={[10, 10, 1]}>

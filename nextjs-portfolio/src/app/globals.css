@@ -8,11 +8,11 @@
   --text-primary: #fafafa;
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
-  --accent: #a78bfa;
-  --accent-glow: #7c3aed;
-  --accent-alt: #22d3ee;
+  --accent: #3ddc84;
+  --accent-glow: #2bb768;
+  --accent-alt: #a3e635;
   --border: rgba(255, 255, 255, 0.06);
-  --border-glow: rgba(167, 139, 250, 0.3);
+  --border-glow: rgba(61, 220, 132, 0.3);
   --glass-bg: rgba(24, 24, 27, 0.60);
   --glass-blur: 24px;
   --radius-card: 1.25rem;
@@ -77,7 +77,7 @@ body::before {
 body::after {
   width: 500px;
   height: 500px;
-  background: #3b82f6;
+  background: #a3e635;
   bottom: -100px;
   left: -60px;
   animation: float-spotlight 22s ease-in-out infinite reverse;
@@ -220,6 +220,20 @@ body::after {
       transparent 100%);
   background-size: 200% 100%;
   animation: shimmer 3s ease-in-out infinite;
+}
+
+.animate-text-shimmer {
+  background-size: 200% auto;
+  animation: text-shimmer 4s linear infinite;
+}
+
+@keyframes text-shimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
 }
 
 /* ── Noise Texture Overlay ────────────────────────────────── */

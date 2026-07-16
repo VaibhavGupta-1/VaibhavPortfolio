@@ -8,6 +8,8 @@ import ExpandableProjects from "@/components/sections/ExpandableProjects";
 import OpenSourceMilestones from "@/components/sections/OpenSourceMilestones";
 import HackathonWins from "@/components/sections/HackathonWins";
 import CertificatesVault from "@/components/sections/CertificatesVault";
+import ContactSection from "@/components/sections/ContactSection";
+import SkillsDashboard from "@/components/sections/SkillsDashboard";
 import FpsTracker from "@/components/utils/FpsTracker";
 import HeroShaderIntro from "@/components/sections/HeroShaderIntro";
 import { FloatingPaths } from "@/components/ui/background-paths";
@@ -65,12 +67,13 @@ function Navbar() {
         </a>
 
         <div className="hidden md:flex items-center gap-6 text-sm text-[var(--text-secondary)]">
-          {["Experience", "Projects", "Achievements", "Contact"].map(
+          {["Experience", "Projects", "Skills", "Certificates", "Contact"].map(
             (item) => {
               const anchorMap: Record<string, string> = {
                 experience: "experience",
                 projects: "projects",
-                achievements: "achievements",
+                skills: "skills",
+                certificates: "certificates",
                 contact: "contact",
               };
               const href = anchorMap[item.toLowerCase()] || item.toLowerCase();
@@ -124,7 +127,7 @@ function HeroText() {
           id="hero-heading"
         >
           <span className="block">Building</span>
-          <span className="block bg-gradient-to-r from-[var(--accent)] via-[var(--accent-alt)] to-[var(--accent)] bg-clip-text text-transparent animate-shimmer">
+          <span className="block bg-gradient-to-r from-[var(--accent)] via-[var(--accent-alt)] to-[var(--accent)] bg-clip-text text-transparent animate-text-shimmer">
             Intelligent Apps
           </span>
           <span className="block text-[var(--text-secondary)]">
@@ -334,56 +337,6 @@ function AboutPanel() {
   );
 }
 
-/* ── Contact Panel ────────────────────────────────────────── */
-function ContactPanel() {
-  const [copied, setCopied] = useState(false);
-
-  const copyEmail = useCallback(() => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText("vg1992005@gmail.com");
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  }, []);
-
-  return (
-    <div className="p-6 lg:p-8 h-full flex flex-col justify-center items-center text-center">
-      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-alt)] flex items-center justify-center mb-4 shadow-lg shadow-[var(--accent)]/20">
-        <svg
-          className="w-6 h-6 text-white"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-          />
-        </svg>
-      </div>
-      <h3
-        className="text-lg font-semibold mb-2"
-        style={{ fontFamily: "var(--font-outfit)" }}
-      >
-        Get in Touch
-      </h3>
-      <p className="text-sm text-[var(--text-muted)] mb-5">
-        Have a project idea? Let&apos;s make it happen.
-      </p>
-      <LiquidButton
-        onClick={copyEmail}
-        size="lg"
-        id="contact-copy-email"
-        className="text-[var(--accent)] hover:text-white"
-      >
-        {copied ? "✓ Copied!" : "Copy Email"}
-      </LiquidButton>
-    </div>
-  );
-}
-
 /* ── Main Page ────────────────────────────────────────────── */
 export default function Home() {
   const [showFps, setShowFps] = useState(false);
@@ -399,13 +352,14 @@ export default function Home() {
       id: "hero-text",
       content: <HeroText />,
       className: "col-span-1 md:col-span-2 min-h-[400px]",
-      glareColor: "167,139,250",
+      glareColor: "61,220,132",
     },
     {
       id: "hero-canvas",
       content: <HeroCanvas />,
       className: "col-span-1 md:col-span-2 min-h-[400px]",
-      glareColor: "34,211,238",
+      glareColor: "163,230,53",
+      disableHoverScale: true,
     },
 
     /* Row 2: Skills marquee (full width) */
@@ -413,58 +367,35 @@ export default function Home() {
       id: "skills",
       content: <SkillsMarquee />,
       className: "col-span-1 md:col-span-2 lg:col-span-4",
-      glareColor: "167,139,250",
+      glareColor: "61,220,132",
     },
 
-    /* Row 3: Experience (Full Width) */
-    {
-      id: "experience",
-      content: <ExperienceTimeline />,
-      className: "col-span-1 md:col-span-2 lg:col-span-4",
-      glareColor: "167,139,250",
-    },
-
-
-    /* Row 4: Open Source (2 cols) + Hackathons (1 col) + Certificates (1 col) */
+    /* Row 3: Open Source (2 cols) + Hackathons (2 cols) */
     {
       id: "achievements",
       content: <OpenSourceMilestones />,
-      className: "col-span-1 md:col-span-2 min-h-[440px]",
-      glareColor: "34,211,238",
+      className: "col-span-1 md:col-span-2 lg:col-span-2 min-h-[440px]",
+      glareColor: "163,230,53",
     },
     {
       id: "hackathons",
       content: <HackathonWins />,
-      className: "col-span-1 min-h-[380px]",
-      glareColor: "251,191,36",
-    },
-    {
-      id: "certificates",
-      content: <CertificatesVault />,
-      className: "col-span-1 min-h-[380px]",
-      glareColor: "255,153,0",
+      className: "col-span-1 md:col-span-2 lg:col-span-2 min-h-[440px]",
+      glareColor: "52,211,153",
     },
 
-    /* Row 5: Stats (1 col) + About (3 cols) */
+    /* Row 4: Stats (1 col) + About (3 cols) */
     {
       id: "stats",
       content: <StatsPanel />,
       className: "col-span-1 min-h-[200px]",
-      glareColor: "251,191,36",
+      glareColor: "163,230,53",
     },
     {
       id: "about",
       content: <AboutPanel />,
       className: "col-span-1 md:col-span-2 lg:col-span-3 min-h-[200px]",
       glareColor: "52,211,153",
-    },
-
-    /* Row 6: Contact (full width) */
-    {
-      id: "contact",
-      content: <ContactPanel />,
-      className: "col-span-1 md:col-span-2 lg:col-span-4 min-h-[200px]",
-      glareColor: "167,139,250",
     },
   ];
 
@@ -479,11 +410,17 @@ export default function Home() {
       <GlassFilter />
 
       <main id="portfolio-workspace" className="relative z-[1] pt-24 pb-12">
-        <section id="experience" className="mb-8">
+        {/* Section 1: Hero & About Bento Grid */}
+        <section id="hero" className="mb-8">
           <BentoGrid items={bentoItems} />
         </section>
 
-        {/* Standalone Horizontal Full-Width Projects Section Card */}
+        {/* Section 2: Standalone Full-Width Experience Timeline */}
+        <section id="experience" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
+          <ExperienceTimeline />
+        </section>
+
+        {/* Section 3: Standalone Horizontal Projects Section Card */}
         <section id="projects" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
           <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
             {/* Background Paths lines animating inside */}
@@ -546,6 +483,61 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* Section 4: Standalone Skills Dashboard Section */}
+        <section id="skills" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
+          <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+              <div>
+                <h2
+                  className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-3"
+                  style={{ fontFamily: "var(--font-outfit)" }}
+                >
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse" />
+                  Technical Capabilities & Skills
+                </h2>
+                <p className="text-xs md:text-sm text-zinc-400 mt-1">
+                  Proficiency telemetry and system competencies across core engineering domains
+                </p>
+              </div>
+            </div>
+
+            {/* Interactive Skills Dashboard */}
+            <div className="w-full">
+              <SkillsDashboard />
+            </div>
+          </div>
+        </section>
+
+        {/* Section 5: Standalone Horizontal Certificates Section Card */}
+        <section id="certificates" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
+          <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+              <div>
+                <h2
+                  className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-3"
+                  style={{ fontFamily: "var(--font-outfit)" }}
+                >
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
+                  Technical Certifications
+                </h2>
+                <p className="text-xs md:text-sm text-zinc-400 mt-1">
+                  Verified credentials and industry training from AWS, IBM, Coursera/Meta, and IITs
+                </p>
+              </div>
+            </div>
+
+            {/* Certificates grid */}
+            <div className="w-full">
+              <CertificatesVault />
+            </div>
+          </div>
+        </section>
+
+        {/* Section 5: Standalone Contact Section at the Very End */}
+        <ContactSection />
       </main>
 
       {/* Footer */}

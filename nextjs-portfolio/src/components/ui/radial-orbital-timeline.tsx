@@ -70,6 +70,11 @@ export function RadialOrbitalTimeline({
   const [isAutoRotating, setIsAutoRotating] = useState(true);
   const autoRotateTimer = useRef<NodeJS.Timeout | null>(null);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartAngle = useRef(0);
+  const dragStartRotation = useRef(0);
+
   const mounted = useMounted();
 
   const totalNodes = nodes.length;
@@ -108,6 +113,65 @@ export function RadialOrbitalTimeline({
   const handleNext = () => {
     const nextIdx = (selectedIndex + 1) % totalNodes;
     selectNode(nextIdx);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    setIsAutoRotating(false);
+    setIsDragging(true);
+
+    const rect = containerRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const angleRad = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+    const angleDeg = angleRad * (180 / Math.PI);
+
+    dragStartAngle.current = angleDeg;
+    dragStartRotation.current = orbitRotation;
+    containerRef.current.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || !containerRef.current) return;
+
+    const rect = containerRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const angleRad = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+    const angleDeg = angleRad * (180 / Math.PI);
+
+    const deltaAngle = angleDeg - dragStartAngle.current;
+    setOrbitRotation(dragStartRotation.current + deltaAngle);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    if (containerRef.current) {
+      containerRef.current.releasePointerCapture(e.pointerId);
+    }
+
+    // Snap to the closest node
+    let closestIndex = 0;
+    let minDiff = Infinity;
+
+    for (let i = 0; i < totalNodes; i++) {
+      const nodeGlobalAngle = (orbitRotation + i * (360 / totalNodes)) % 360;
+      const normalizedAngle = (nodeGlobalAngle + 360) % 360;
+      const diff = Math.min(
+        Math.abs(normalizedAngle - 270),
+        Math.abs(normalizedAngle - 270 - 360),
+        Math.abs(normalizedAngle - 270 + 360)
+      );
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIndex = i;
+      }
+    }
+
+    selectNode(closestIndex);
   };
 
   // Continuous slow rotation logic
@@ -153,7 +217,11 @@ export function RadialOrbitalTimeline({
     <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 w-full min-h-[460px] p-4 lg:p-8">
       {/* LEFT: Orbital Control Center */}
       <div
-        className="relative flex items-center justify-center select-none scale-[0.85] sm:scale-95 md:scale-100 transition-all duration-300"
+        ref={containerRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        className="relative flex items-center justify-center select-none scale-[0.85] sm:scale-95 md:scale-100 transition-all duration-300 touch-none cursor-grab active:cursor-grabbing"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >

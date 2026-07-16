@@ -7,11 +7,11 @@ const verifiedTimelineNodes: TimelineNode[] = [
   {
     id: 1,
     title: "Novustrana",
-    date: "Mar 2026 - Present",
+    date: "Mar 2026 - Jun 2026",
     content:
       "Mobile Developer Intern. Developed and enhanced Android applications using Kotlin and Jetpack Compose. Executed modern UI components, score visualization screens, and seamless Firebase integration. Built intelligent data handling features including resume and LinkedIn data parsing with auto-fill functionality and fallback manual input to reduce onboarding friction.",
     category: "Experience",
-    status: "in-progress",
+    status: "completed",
     energy: 100,
     connectedNodes: [2],
   },
@@ -88,10 +88,6 @@ export default function ExperienceTimeline() {
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full border border-zinc-700 bg-zinc-800" />
             <span>[ MILESTONE ]</span>
-          </div>
-          <div className="hidden sm:flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>[ LIVE FLIGHT ]</span>
           </div>
         </div>
       </div>

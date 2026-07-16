@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { GITHUB_USERNAME, LANGUAGE_COLORS, useGitHubRepos } from "@/lib/github";
 
@@ -135,11 +135,8 @@ function ContributionGrid() {
 
 export default function OpenSourceMilestones() {
   const { repos } = useGitHubRepos();
-  const [milestones, setMilestones] = useState<MilestoneItem[]>([...PINNED_MILESTONES]);
-
-  // Merge pinned milestones with live GitHub repos
-  useEffect(() => {
-    if (repos.length === 0) return;
+  const milestones = useMemo<MilestoneItem[]>(() => {
+    if (repos.length === 0) return [...PINNED_MILESTONES];
 
     // Take top repos by stars (exclude ones already pinned manually)
     const pinnedNames = new Set(PINNED_MILESTONES.map((m) => m.repo));
@@ -158,7 +155,7 @@ export default function OpenSourceMilestones() {
         isPinned: false,
       }));
 
-    setMilestones([...PINNED_MILESTONES, ...liveRepos]);
+    return [...PINNED_MILESTONES, ...liveRepos];
   }, [repos]);
 
   return (

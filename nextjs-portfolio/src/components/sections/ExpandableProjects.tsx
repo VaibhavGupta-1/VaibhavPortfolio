@@ -14,7 +14,7 @@ const FALLBACK_PROJECTS: EnrichedProject[] = [
     description:
       "Production-grade real-time cross-device file transfer app that moves files between completely unlinked devices over the public internet. Built with a reactive architecture using Firebase Firestore for signaling and Supabase Storage for file persistence, with chunked upload/download progress tracking.",
     tech: ["Kotlin", "Jetpack Compose", "Firebase Firestore", "Supabase Storage"],
-    color: "#a78bfa",
+    color: "#3ddc84",
     icon: "\u{1F4E1}",
     github: "https://github.com/VaibhavGupta-1/RelayX",
     stars: 0,
@@ -49,8 +49,11 @@ export default function ExpandableProjects({ activeTab = "all" }: { activeTab?: 
     setExpandedId((prev) => (prev === id ? null : id));
   };
 
-  // Use live repos if loaded, otherwise fallback
-  const allProjects = repos.length > 0 ? repos : FALLBACK_PROJECTS;
+  // Filter to show only top hand-picked repositories (from REPO_METADATA keys)
+  const featuredNames = ["RelayX", "Maatritva", "MerchantMateAI", "Nutrimind-AI", "WeatherApp", "TodoApp-Android-app", "MyCamera"];
+  const allProjects = (repos.length > 0 ? repos : FALLBACK_PROJECTS).filter(
+    (project) => !project.isFromGitHub || featuredNames.includes(project.name)
+  );
 
   const filteredProjects = allProjects.filter((project) => {
     if (activeTab === "all") return true;
@@ -224,6 +227,22 @@ export default function ExpandableProjects({ activeTab = "all" }: { activeTab?: 
             </motion.div>
           );
         })}
+      </div>
+      <div className="flex justify-center mt-6">
+        <a
+          href="https://github.com/VaibhavGupta-1"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="inline-block"
+        >
+          <LiquidButton
+            size="lg"
+            className="text-[var(--accent-alt)] hover:text-white"
+          >
+            View More on GitHub →
+          </LiquidButton>
+        </a>
       </div>
     </div>
   );
