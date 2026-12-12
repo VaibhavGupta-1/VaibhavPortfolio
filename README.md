@@ -26,19 +26,18 @@ VaibhavPortfolio/
 ├── .github/
 │   └── workflows/
 │       └── deploy.yml          # GitHub Actions deployment workflow
-├── nextjs-portfolio/
-│   ├── public/                 # Static assets (images, icons)
-│   ├── src/
-│   │   ├── app/                # Next.js App Router (pages & layout)
-│   │   ├── components/
-│   │   │   └── sections/       # HeroShaderIntro, OpenSourceMilestones, etc.
-│   │   └── lib/                # Shared utilities & state (GitHub API hook)
-│   ├── DESIGN.md               # Design tokens, colors, glassmorphism specs
-│   ├── tsconfig.json           # TypeScript configuration
-│   ├── next.config.ts          # Next.js configuration
-│   └── package.json            # Scripts & dependencies
+├── public/                     # Static assets (images, icons)
+├── src/
+│   ├── app/                    # Next.js App Router (pages & layout)
+│   ├── components/
+│   │   └── sections/           # HeroShaderIntro, OpenSourceMilestones, etc.
+│   └── lib/                    # Shared utilities & state (GitHub API hook)
+├── DESIGN.md                   # Design tokens, colors, glassmorphism specs
+├── next.config.ts              # Next.js configuration
+├── package.json                # Scripts & dependencies
+├── tsconfig.json               # TypeScript configuration
 ├── PROJECT_AUDIT.md            # Project status and audit history
-└── README.md                   # This root documentation
+└── README.md                   # This documentation
 ```
 
 ---
@@ -53,22 +52,17 @@ Follow these steps to run the portfolio website locally:
    cd VaibhavPortfolio
    ```
 
-2. **Navigate to the Next.js project:**
-   ```bash
-   cd nextjs-portfolio
-   ```
-
-3. **Install dependencies:**
+2. **Install dependencies:**
    ```bash
    npm install
    ```
 
-5. **Start the development server:**
+3. **Start the development server:**
    ```bash
    npm run dev
    ```
 
-6. **Open in browser:**
+4. **Open in browser:**
    Open [http://localhost:3000](http://localhost:3000) to view the application.
 
 ---
@@ -96,7 +90,7 @@ To ensure GitHub Pages displays the website correctly instead of rendering the r
 
 ## 🎨 Design System
 
-The application relies on a modern glassmorphic dark-theme design. Details on custom typography (`Outfit`, `Inter`, `Geist Mono`), custom transitions, color tokens (`zinc-950`, `violet-400`, `cyan-400`), and spacing rules are documented in [DESIGN.md](file://nextjs-portfolio/DESIGN.md).
+The application relies on a modern glassmorphic dark-theme design. Details on custom typography (`Outfit`, `Inter`, `Geist Mono`), custom transitions, color tokens (`zinc-950`, `violet-400`, `cyan-400`), and spacing rules are documented in [DESIGN.md](DESIGN.md).
 
 ---
 
