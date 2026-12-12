@@ -2,18 +2,19 @@
 
 /* ── Design Tokens ────────────────────────────────────────── */
 :root {
-  --bg-primary: #09090b;
-  --bg-secondary: #18181b;
-  --bg-tertiary: #27272a;
-  --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  /* Deep-space green: near-black green void, emerald/teal nebula, mint accent */
+  --bg-primary: #030806;
+  --bg-secondary: #0b1612;
+  --bg-tertiary: #15241e;
+  --text-primary: #f2fbf6;
+  --text-secondary: #a3b8ae;
+  --text-muted: #6f857b;
   --accent: #3ddc84;
-  --accent-glow: #2bb768;
-  --accent-alt: #a3e635;
-  --border: rgba(255, 255, 255, 0.06);
-  --border-glow: rgba(61, 220, 132, 0.3);
-  --glass-bg: rgba(24, 24, 27, 0.60);
+  --accent-glow: #22b86a;
+  --accent-alt: #5eead4;
+  --border: rgba(180, 255, 220, 0.07);
+  --border-glow: rgba(61, 220, 132, 0.35);
+  --glass-bg: rgba(8, 20, 15, 0.55);
   --glass-blur: 24px;
   --radius-card: 1.25rem;
 }
@@ -29,9 +30,26 @@
   --color-surface: var(--bg-secondary);
   --color-surface-hover: var(--bg-tertiary);
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-outfit: var(--font-sans);
+  /* Headings: Space Grotesk; labels/telemetry: JetBrains Mono (self-hosted by next/font) */
+  --font-outfit: var(--font-display), var(--font-sans);
   --font-inter: var(--font-sans);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Re-tint Tailwind's zinc greys toward green, so every existing
+   bg-zinc-* / text-zinc-* / border-zinc-* joins the space theme. */
+@theme {
+  --color-zinc-50: oklch(0.985 0.005 165);
+  --color-zinc-100: oklch(0.965 0.008 165);
+  --color-zinc-200: oklch(0.92 0.012 165);
+  --color-zinc-300: oklch(0.87 0.016 165);
+  --color-zinc-400: oklch(0.73 0.024 165);
+  --color-zinc-500: oklch(0.57 0.026 165);
+  --color-zinc-600: oklch(0.45 0.024 165);
+  --color-zinc-700: oklch(0.36 0.022 165);
+  --color-zinc-800: oklch(0.27 0.02 165);
+  --color-zinc-900: oklch(0.2 0.018 165);
+  --color-zinc-950: oklch(0.14 0.016 165);
 }
 
 /* ── Base Styles ──────────────────────────────────────────── */
@@ -45,58 +63,17 @@ html {
 }
 
 body {
-  background: var(--bg-primary);
+  /* Static fallback sky; the WebGL SpaceBackground paints over it. */
+  background:
+    radial-gradient(ellipse 60% 45% at 80% 10%, rgba(16, 90, 60, 0.35), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 10% 80%, rgba(10, 70, 75, 0.3), transparent 70%),
+    var(--bg-primary);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* ── Animated Background Spotlights ───────────────────────── */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.12;
-  pointer-events: none;
-  z-index: 0;
-}
-
-body::before {
-  width: 600px;
-  height: 600px;
-  background: #34d399;
-  top: -120px;
-  right: -80px;
-  animation: float-spotlight 18s ease-in-out infinite;
-}
-
-body::after {
-  width: 500px;
-  height: 500px;
-  background: #a3e635;
-  bottom: -100px;
-  left: -60px;
-  animation: float-spotlight 22s ease-in-out infinite reverse;
-}
-
-@keyframes float-spotlight {
-
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  33% {
-    transform: translate(60px, 40px) scale(1.1);
-  }
-
-  66% {
-    transform: translate(-40px, -30px) scale(0.95);
-  }
 }
 
 /* ── Glass Utilities ──────────────────────────────────────── */
@@ -110,8 +87,8 @@ body::after {
 
 .glass-glow {
   box-shadow:
-    0 0 0 1px rgba(167, 139, 250, 0.15),
-    0 0 40px -12px rgba(167, 139, 250, 0.25),
+    0 0 0 1px rgba(61, 220, 132, 0.15),
+    0 0 40px -12px rgba(61, 220, 132, 0.25),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
 }
 
@@ -121,11 +98,11 @@ body::after {
 
 .glass-hover:hover {
   border-color: var(--border-glow);
-  background: rgba(24, 24, 27, 0.75);
+  background: rgba(10, 26, 19, 0.72);
   transform: translateY(-2px);
   box-shadow:
-    0 0 0 1px rgba(167, 139, 250, 0.2),
-    0 8px 40px -12px rgba(167, 139, 250, 0.2),
+    0 0 0 1px rgba(61, 220, 132, 0.2),
+    0 8px 40px -12px rgba(61, 220, 132, 0.2),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
 }
 
@@ -196,7 +173,7 @@ body::after {
 
 /* ── Selection ────────────────────────────────────────────── */
 ::selection {
-  background: rgba(167, 139, 250, 0.3);
+  background: rgba(61, 220, 132, 0.3);
   color: var(--text-primary);
 }
 
@@ -300,7 +277,7 @@ body::after {
 
 /* ── Cinematic Shader Intro Styles ────────────────────────── */
 .text-metallic-gradient {
-  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 35%, #94a3b8 65%, #475569 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #dcf7ea 35%, #9fd9bf 65%, #4f8f76 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -351,4 +328,62 @@ body::after {
 /* A little breathing room above sections when jumping to #links */
 section[id] {
   scroll-margin-top: 1.5rem;
+}
+
+/* ── Rockets (components/space/Rockets.tsx) ───────────────── */
+.rocket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  filter: drop-shadow(0 0 8px rgba(61, 220, 132, 0.35));
+}
+
+.rocket .rk-flame {
+  transform-origin: 20px 62px;
+  animation: rk-flicker 90ms ease-in-out infinite alternate;
+}
+
+@keyframes rk-flicker {
+  from { transform: scaleY(0.82) scaleX(0.95); }
+  to { transform: scaleY(1.12) scaleX(1.04); }
+}
+
+.rocket-puff {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(215, 255, 232, 0.5) 0%, rgba(61, 220, 132, 0.16) 50%, transparent 70%);
+  animation: rk-puff 1.6s ease-out forwards;
+}
+
+@keyframes rk-puff {
+  from { transform: scale(0.4); opacity: 0.85; }
+  to { transform: scale(2.8) translateY(6px); opacity: 0; }
+}
+
+/* ── Space HUD bits ───────────────────────────────────────── */
+.hud-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(163, 184, 174, 0.7);
+}
+
+/* Planet rim rising out of the bottom of the intro */
+.planet-horizon {
+  width: max(1700px, 170vw);
+  aspect-ratio: 1;
+  top: calc(100% - 17vh);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(61, 220, 132, 0.22) 0%, transparent 14%),
+    radial-gradient(circle at 50% 2%, #0d3b2a 0%, #06170f 18%, #020805 40%);
+  box-shadow:
+    0 -1px 0 0 rgba(157, 255, 203, 0.55),
+    0 -12px 40px 0 rgba(61, 220, 132, 0.28),
+    0 -50px 140px 10px rgba(45, 212, 191, 0.14),
+    inset 0 18px 50px -10px rgba(61, 220, 132, 0.3);
 }

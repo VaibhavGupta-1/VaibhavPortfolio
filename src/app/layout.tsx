@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
@@ -11,13 +12,17 @@ const OG_IMAGE = {
   alt: "Vaibhav Gupta — Android Developer & AI Developer",
 };
 
+// Self-hosted at build time by next/font: no requests to Google from visitors.
+const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+
 // viewport-fit=cover lets the bottom island use env(safe-area-inset-bottom)
 // to sit above the iPhone home indicator.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#09090b",
+  themeColor: "#030806",
 };
 
 export const metadata: Metadata = {
@@ -65,7 +70,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased"
+      className={`h-full antialiased ${display.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <body className="noise-overlay min-h-full flex flex-col relative z-[1]">

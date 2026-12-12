@@ -2,13 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import dynamic from "next/dynamic";
 import { LiquidButton } from "../ui/liquid-glass-button";
-
-const ShaderAnimation = dynamic(
-  () => import("../ui/shader-animation").then((mod) => mod.ShaderAnimation),
-  { ssr: false }
-);
 
 const ChevronDown = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -48,19 +42,27 @@ export default function HeroShaderIntro() {
     <section
       id="intro"
       aria-label="Introduction"
-      className="relative w-full h-screen overflow-hidden bg-zinc-950 flex flex-col items-center justify-center"
+      className="relative w-full h-svh min-h-[560px] overflow-hidden flex flex-col items-center justify-center"
     >
-      {/* Background: WebGL shader (pauses itself when off-screen) */}
-      <div className="absolute inset-0 w-full h-full z-0 overflow-hidden" aria-hidden="true">
-        <ShaderAnimation />
-      </div>
+      {/* The sky itself is the page-wide SpaceBackground behind this section. */}
 
-      {/* Darken behind the text so it stays readable over the bright shader
-          bands, while the edges keep the full effect */}
+      {/* Planet horizon rising at the bottom of the screen */}
+      <div aria-hidden="true" className="planet-horizon absolute left-1/2 z-0 pointer-events-none" />
+
+      {/* Soft darkening behind the text for readability over bright stars */}
       <div
-        className="absolute inset-0 z-10 pointer-events-none bg-[radial-gradient(ellipse_75%_55%_at_center,rgba(9,9,11,0.88)_0%,rgba(9,9,11,0.7)_45%,rgba(9,9,11,0.25)_80%,transparent_100%)]"
+        className="absolute inset-0 z-10 pointer-events-none bg-[radial-gradient(ellipse_60%_45%_at_center,rgba(3,8,6,0.6)_0%,rgba(3,8,6,0.25)_60%,transparent_100%)]"
         aria-hidden="true"
       />
+
+      {/* Mission-console labels */}
+      <div aria-hidden="true" className="absolute top-5 inset-x-5 sm:top-7 sm:inset-x-8 z-20 flex justify-between gap-4 pointer-events-none">
+        <span className="hud-label hidden sm:inline">VG-01 · Deep space portfolio</span>
+        <span className="hud-label flex items-center gap-2 ml-auto">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+          Mission 06 · JKW Innovatics · Active
+        </span>
+      </div>
 
       <div className="relative z-20 w-full max-w-5xl px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
         {/* Availability */}

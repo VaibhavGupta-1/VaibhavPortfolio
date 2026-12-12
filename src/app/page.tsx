@@ -15,7 +15,8 @@ import AndroidCursor from "@/components/ui/AndroidCursor";
 import BottomIsland from "@/components/ui/BottomIsland";
 import FpsTracker from "@/components/utils/FpsTracker";
 import HeroShaderIntro from "@/components/sections/HeroShaderIntro";
-import { FloatingPaths } from "@/components/ui/background-paths";
+import SpaceBackground from "@/components/space/SpaceBackground";
+import Rockets from "@/components/space/Rockets";
 import { GlassFilter } from "@/components/ui/liquid-glass-button";
 import { useState, useCallback } from "react";
 
@@ -127,7 +128,10 @@ export default function Home() {
     // reducedMotion="user": framer-motion skips transform/layout animations
     // for visitors who ask their OS for reduced motion.
     <MotionConfig reducedMotion="user">
-      {/* Cinematic WebGL Shader Entrance Loader */}
+      {/* Deep-space sky (WebGL) and the rockets flying across it */}
+      <SpaceBackground />
+      <Rockets />
+
       <HeroShaderIntro />
 
 
@@ -174,12 +178,6 @@ export default function Home() {
         {/* Section 4: Standalone Horizontal Projects Section Card */}
         <section id="projects" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
           <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
-            {/* Background Paths lines animating inside */}
-            <div className="absolute inset-0 z-0 opacity-20 pointer-events-none text-zinc-800 dark:text-zinc-500">
-              <FloatingPaths position={1} />
-              <FloatingPaths position={-1} />
-            </div>
-
             {/* Content overlay */}
             <div className="relative z-10 w-full flex flex-col gap-6">
               {/* Header with glassmorphic filter tabs */}

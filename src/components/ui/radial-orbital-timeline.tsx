@@ -287,7 +287,7 @@ export function RadialOrbitalTimeline({
               cy={centerCoord}
               r={radius}
               fill="none"
-              stroke="rgba(167, 139, 250, 0.15)"
+              stroke="rgba(94, 234, 212, 0.15)"
               strokeWidth="1.5"
               strokeDasharray="6 6"
               className="animate-orbital-dash"
