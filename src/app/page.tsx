@@ -17,6 +17,7 @@ import FpsTracker from "@/components/utils/FpsTracker";
 import HeroShaderIntro from "@/components/sections/HeroShaderIntro";
 import SpaceBackground from "@/components/space/SpaceBackground";
 import Rockets from "@/components/space/Rockets";
+import PlanetHorizon from "@/components/space/PlanetHorizon";
 import NameFinale from "@/components/space/NameFinale";
 import { GlassFilter } from "@/components/ui/liquid-glass-button";
 import { useState, useCallback } from "react";
@@ -131,6 +132,7 @@ export default function Home() {
     <MotionConfig reducedMotion="user">
       {/* Deep-space sky (WebGL) and the rockets flying across it */}
       <SpaceBackground />
+      <PlanetHorizon />
       <Rockets />
 
       <HeroShaderIntro />

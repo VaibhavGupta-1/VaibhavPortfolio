@@ -46,8 +46,8 @@ export default function HeroShaderIntro() {
     >
       {/* The sky itself is the page-wide SpaceBackground behind this section. */}
 
-      {/* Planet horizon rising at the bottom of the screen */}
-      <div aria-hidden="true" className="planet-horizon absolute left-1/2 z-0 pointer-events-none" />
+      {/* The planet horizon is <PlanetHorizon /> in the fixed sky layer, so
+          the section edge doesn't clip it while scrolling. */}
 
       {/* Soft darkening behind the text for readability over bright stars */}
       <div
