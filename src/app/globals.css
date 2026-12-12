@@ -387,3 +387,58 @@ section[id] {
     0 -50px 140px 10px rgba(45, 212, 191, 0.14),
     inset 0 18px 50px -10px rgba(61, 220, 132, 0.3);
 }
+
+/* ── Name finale (components/space/NameFinale.tsx) ────────── */
+.finale-stage {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(61, 220, 132, 0.1), transparent 70%);
+}
+
+.finale-letter {
+  display: inline-block;
+  color: #eafff4;
+  text-shadow: 0 0 28px rgba(61, 220, 132, 0.35), 0 0 2px rgba(157, 255, 203, 0.6);
+  will-change: transform;
+  transform-origin: center;
+}
+
+.finale-letter.locked {
+  animation: letter-lock 0.6s ease-out;
+}
+
+@keyframes letter-lock {
+  0% { color: #9dffcb; text-shadow: 0 0 40px rgba(61, 220, 132, 0.9), 0 0 6px #fff; }
+  100% { color: #eafff4; text-shadow: 0 0 28px rgba(61, 220, 132, 0.35), 0 0 2px rgba(157, 255, 203, 0.6); }
+}
+
+.finale-floor {
+  border-top: 1px solid rgba(157, 255, 203, 0.5);
+  box-shadow: 0 -10px 30px -12px rgba(61, 220, 132, 0.45);
+  background:
+    linear-gradient(to bottom, rgba(61, 220, 132, 0.12), rgba(3, 8, 6, 0.2)),
+    repeating-linear-gradient(90deg, rgba(157, 255, 203, 0.08) 0 1px, transparent 1px 44px);
+}
+
+.agv-label {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.agv-eyes {
+  transform-origin: 104.5px 18.5px;
+  animation: agv-blink 3.2s infinite;
+}
+
+@keyframes agv-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+.agv-beacon {
+  animation: agv-beacon 0.8s steps(2) infinite;
+}
+
+@keyframes agv-beacon {
+  from { fill: #3ddc84; }
+  to { fill: #fffbe0; }
+}

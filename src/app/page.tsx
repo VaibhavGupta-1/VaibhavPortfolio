@@ -17,6 +17,7 @@ import FpsTracker from "@/components/utils/FpsTracker";
 import HeroShaderIntro from "@/components/sections/HeroShaderIntro";
 import SpaceBackground from "@/components/space/SpaceBackground";
 import Rockets from "@/components/space/Rockets";
+import NameFinale from "@/components/space/NameFinale";
 import { GlassFilter } from "@/components/ui/liquid-glass-button";
 import { useState, useCallback } from "react";
 
@@ -324,6 +325,9 @@ export default function Home() {
 
         {/* Section 8: Standalone Contact Section at the Very End */}
         <ContactSection />
+
+        {/* Section 9: Signature finale (decode / gravity / AGV rebuild) */}
+        <NameFinale />
       </main>
 
       {/* Footer */}
