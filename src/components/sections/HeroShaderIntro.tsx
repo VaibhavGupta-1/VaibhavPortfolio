@@ -88,25 +88,13 @@ export default function HeroShaderIntro() {
         {/* Role */}
         <motion.p
           {...slideUp(0.25)}
-          className="text-lg sm:text-2xl font-semibold text-zinc-100 mb-3"
+          className="text-lg sm:text-2xl font-semibold text-zinc-100 mb-9"
         >
           Android Developer &amp; AI Developer
         </motion.p>
 
-        {/* Pitch: current role first, then track record */}
-        <motion.p
-          {...slideUp(0.35)}
-          className="text-sm sm:text-base text-zinc-400 max-w-2xl leading-relaxed mb-8"
-        >
-          Currently building Android apps for warehouse robots (AGVs) at{" "}
-          <span className="text-zinc-200 font-medium">JKW Innovatics</span>. I ship
-          production apps with Kotlin and Jetpack Compose, and add generative AI
-          features with Gemini and Groq. Previously 3 Android internships,
-          Hacktoberfest Supercontributor, Top 5 of 740+ teams at Make4Lucknow.
-        </motion.p>
-
         {/* Calls to action */}
-        <motion.div {...slideUp(0.45)} className="flex flex-wrap items-center justify-center gap-3">
+        <motion.div {...slideUp(0.35)} className="flex flex-wrap items-center justify-center gap-3">
           <a
             href="#projects"
             className="px-6 py-3 text-sm font-semibold rounded-xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-glow)] text-zinc-950 hover:shadow-lg hover:shadow-[var(--accent)]/25 transition-all duration-300 hover:-translate-y-0.5"
