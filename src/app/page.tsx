@@ -20,6 +20,9 @@ import Rockets from "@/components/space/Rockets";
 import PlanetHorizon from "@/components/space/PlanetHorizon";
 import AlienCraft from "@/components/space/AlienCraft";
 import AlienSignal from "@/components/space/AlienSignal";
+import WarpJump from "@/components/space/WarpJump";
+import MissionTerminal from "@/components/space/MissionTerminal";
+import { openTerminal } from "@/lib/spaceEvents";
 import NameFinale from "@/components/space/NameFinale";
 import { GlassFilter } from "@/components/ui/liquid-glass-button";
 import { useState, useCallback } from "react";
@@ -75,6 +78,7 @@ function HeroText() {
         <div className="flex flex-wrap gap-3">
           <a
             href="#projects"
+            data-warp
             className="px-6 py-3 text-sm font-medium rounded-xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-glow)] text-white hover:shadow-lg hover:shadow-[var(--accent)]/25 transition-all duration-300 hover:-translate-y-0.5"
             id="hero-cta-primary"
           >
@@ -137,6 +141,8 @@ export default function Home() {
       <PlanetHorizon />
       <Rockets />
       <AlienSignal />
+      <WarpJump />
+      <MissionTerminal />
 
       <HeroShaderIntro />
 
@@ -290,6 +296,13 @@ export default function Home() {
             © {new Date().getFullYear()} Vaibhav Gupta. Built with Next.js &
             Three.js
           </p>
+          <button
+            type="button"
+            onClick={openTerminal}
+            className="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+          >
+            <span className="text-[var(--accent)]">›_</span> mission terminal
+          </button>
           <button
             onClick={handleFpsToggle}
             className="text-xs text-[var(--text-muted)]/50 hover:text-[var(--text-muted)] transition-colors cursor-pointer"

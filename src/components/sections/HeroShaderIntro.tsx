@@ -98,6 +98,7 @@ export default function HeroShaderIntro() {
         <motion.div {...slideUp(0.35)} className="flex flex-wrap items-center justify-center gap-3">
           <a
             href="#projects"
+            data-warp
             className="px-6 py-3 text-sm font-semibold rounded-xl bg-gradient-to-r from-[var(--accent)] to-[var(--accent-glow)] text-zinc-950 hover:shadow-lg hover:shadow-[var(--accent)]/25 transition-all duration-300 hover:-translate-y-0.5"
           >
             View Projects

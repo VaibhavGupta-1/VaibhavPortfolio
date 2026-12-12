@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type MatterNS from "matter-js";
+import { CraftSvg } from "./AlienCraft";
 
 /*
  * The page's closing piece, drawn on a canvas.
@@ -66,8 +67,8 @@ const FLOOR_INSET = 46; // px from the stage bottom to the floor line
 const STEP_MS = 1000 / 90; // fixed physics step
 const DENSE_MIN_WIDTH = 640;
 
-type Mode = "home" | "pending" | "free" | "carried" | "flying";
-type Phase = "decoding" | "assembled" | "fallen" | "rebuilding";
+type Mode = "home" | "pending" | "free" | "carried" | "flying" | "lifting" | "held";
+type Phase = "decoding" | "assembled" | "fallen" | "rebuilding" | "takeover";
 
 interface Piece {
   ch: string;
@@ -83,6 +84,14 @@ interface Piece {
   fromX: number; fromY: number; fromA: number; fromS: number; t: number; spin: number;
   flash: number;
 }
+
+interface Ufo {
+  step: "off" | "descend" | "beam" | "lift" | "hold" | "release" | "leave";
+  t: number; x: number; y: number; beam: number;
+}
+
+/** Chance that the craft comes for the name on its own, once per visit. */
+const TAKEOVER_CHANCE = 0.3;
 
 interface Robot {
   x: number; dir: 1 | -1;
@@ -100,6 +109,7 @@ const HINTS: Record<Phase, string> = {
   assembled: "Click the name to switch gravity on",
   fallen: "Drag & throw · click to call the AGV",
   rebuilding: "AGV-01 redeploying letters…",
+  takeover: "Unidentified craft overhead…",
 };
 
 function AgvRobot() {
@@ -152,6 +162,13 @@ class FinaleEngine {
   private sprites: HTMLCanvasElement[][] = []; // [tint][charIndex]
   private spriteCss = 0; // sprite size in CSS px
   private robot: Robot = { x: -200, dir: 1, step: "off", carried: 0, launched: 0, launchAcc: 0, wheel: 0, order: [] };
+  private ufo: Ufo = { step: "off", t: 0, x: 0, y: -400, beam: 0 };
+  private visible = false;
+  private takeoverRolled = false;
+  private takeoverQueued = false; // asked for before the name had decoded
+  private decoded = false;
+  private takeoverTimer = 0;
+  private visIO: IntersectionObserver;
   private phase: Phase = "assembled";
   private raf = 0;
   private lastFrame = 0;
@@ -176,6 +193,8 @@ class FinaleEngine {
     private stage: HTMLDivElement,
     private canvas: HTMLCanvasElement,
     private robotEl: HTMLDivElement,
+    private ufoEl: HTMLDivElement,
+    private beamEl: HTMLDivElement,
     private onPhase: (p: Phase) => void,
   ) {
     this.ctx = canvas.getContext("2d")!;
@@ -205,6 +224,11 @@ class FinaleEngine {
       this.startDecode();
     }, { threshold: 0.45 });
     this.io.observe(stage);
+    this.visIO = new IntersectionObserver(([entry]) => {
+      this.visible = entry.isIntersecting;
+      if (this.visible && this.phase === "assembled") this.rollTakeover();
+    }, { threshold: 0.5 });
+    this.visIO.observe(stage);
   }
 
   destroy() {
@@ -212,6 +236,8 @@ class FinaleEngine {
     this.ro.disconnect();
     this.io.disconnect();
     this.preload.disconnect();
+    this.visIO.disconnect();
+    window.clearTimeout(this.takeoverTimer);
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     if (this.engine && this.M) this.M.Engine.clear(this.engine);
@@ -220,6 +246,14 @@ class FinaleEngine {
   private setPhase(p: Phase) {
     this.phase = p;
     this.onPhase(p);
+    if (p === "assembled") {
+      if (this.takeoverQueued) {
+        this.takeoverQueued = false;
+        void this.takeover();
+      } else {
+        this.rollTakeover();
+      }
+    }
   }
 
   private get robotScale() {
@@ -382,6 +416,23 @@ class FinaleEngine {
     // The robot mirrors when reversing; keep its label readable
     re.querySelector<SVGTextElement>(".agv-label")?.style.setProperty("transform", `scaleX(${r.dir})`);
     re.querySelectorAll<SVGGElement>(".agv-wheel").forEach((g) => (g.style.transform = `rotate(${r.wheel}rad)`));
+
+    const u = this.ufo, ue = this.ufoEl, be = this.beamEl;
+    const on = u.step !== "off";
+    ue.style.visibility = on ? "visible" : "hidden";
+    be.style.visibility = on && u.beam > 0 ? "visible" : "hidden";
+    if (on) {
+      const { w, h } = this.ufoSize;
+      const bob = Math.sin(this.clock * 2.1) * 4;
+      ue.style.width = `${w}px`;
+      ue.style.transform = `translate(${u.x - w / 2}px, ${u.y + bob}px) rotate(-2deg)`;
+      const top = u.y + bob + h * 0.5, bw = w * 0.62;
+      be.style.left = `${u.x - bw / 2}px`;
+      be.style.top = `${top}px`;
+      be.style.width = `${bw}px`;
+      be.style.height = `${Math.max(0, this.floorY - top)}px`;
+      be.style.opacity = String(u.beam);
+    }
   }
 
   // ── Decode: small letters cycle, then lock big letter by big letter ─
@@ -407,7 +458,10 @@ class FinaleEngine {
         done = false;
       }
     }
-    if (done) this.setPhase("assembled");
+    if (done) {
+      this.decoded = true;
+      this.setPhase("assembled");
+    }
   }
 
   // ── Physics ──────────────────────────────────────────────
@@ -442,6 +496,7 @@ class FinaleEngine {
     for (const p of this.pieces) {
       if (p.mode === "pending" && this.clock >= p.releaseAt) {
         p.mode = "free";
+        p.s = 1; // pieces dropped by the craft are hidden until released
         Composite.add(this.engine.world, p.body!);
       }
     }
@@ -568,13 +623,14 @@ class FinaleEngine {
     if (this.phase === "decoding") this.updateDecode();
     this.stepPhysics(dt);
     if (this.robot.step !== "off") this.stepRobot(dt);
+    if (this.ufo.step !== "off") this.stepUfo(dt);
     let flashing = false;
     for (const p of this.pieces) {
       if (p.flash > 0) { p.flash = Math.max(0, p.flash - dt * 2.2); flashing = true; }
     }
     this.draw();
 
-    const busy = this.phase === "decoding" || this.phase === "rebuilding" || !!this.grab || flashing ||
+    const busy = this.phase === "decoding" || this.phase === "rebuilding" || this.ufo.step !== "off" || !!this.grab || flashing ||
       this.pieces.some((p) => p.mode === "pending" || (p.mode === "free" && p.body && !p.body.isSleeping));
     if (!busy) {
       this.raf = 0;
@@ -587,6 +643,124 @@ class FinaleEngine {
 
   private wake() {
     if (!this.raf) this.raf = requestAnimationFrame(this.tick);
+  }
+
+  // ── Alien takeover: the craft descends, beams the letters up, ─
+  //    then drops them on the floor and leaves (AGV-01 cleans up)
+  private get ufoSize() {
+    const w = Math.min(520, Math.max(220, this.W * 0.42));
+    return { w, h: (w * 180) / 640 };
+  }
+
+  private get belly() {
+    const { h } = this.ufoSize;
+    return { x: this.ufo.x, y: this.ufo.y + h * 0.5 };
+  }
+
+  /** Once per visit, maybe: the craft comes for the name while you look at it. */
+  private rollTakeover() {
+    if (this.takeoverRolled || this.reduced || !this.visible || !this.decoded) return;
+    this.takeoverRolled = true;
+    if (Math.random() >= TAKEOVER_CHANCE) return;
+    this.takeoverTimer = window.setTimeout(() => {
+      if (this.visible && this.phase === "assembled") void this.takeover();
+    }, 8000);
+  }
+
+  async takeover() {
+    if (this.reduced || this.ufo.step !== "off" || this.robot.step !== "off") return;
+    if (!this.decoded) {
+      // Not on screen yet or still decoding: go once the name is assembled
+      this.takeoverQueued = true;
+      return;
+    }
+    if (this.phase !== "assembled" && this.phase !== "fallen") return;
+    this.M ??= await loadMatter();
+    if (!this.alive || this.ufo.step !== "off" || (this.phase !== "assembled" && this.phase !== "fallen")) return;
+    this.ensureEngine();
+    window.clearTimeout(this.takeoverTimer);
+    this.takeoverRolled = true;
+    const { h } = this.ufoSize;
+    Object.assign(this.ufo, { step: "descend", t: 0, x: this.W / 2, y: -h - 40, beam: 0 });
+    this.setPhase("takeover");
+    this.wake();
+  }
+
+  private stepUfo(dt: number) {
+    const u = this.ufo, M = this.M!;
+    u.t += dt;
+    const b = this.belly;
+
+    if (u.step === "descend") {
+      u.y += (this.H * 0.03 - u.y) * Math.min(1, dt * 2.4);
+      if (u.t > 1.5) Object.assign(u, { step: "beam", t: 0 });
+    } else if (u.step === "beam") {
+      u.beam = Math.min(1, u.t / 0.35);
+      if (u.t > 0.55) {
+        // Everything on the stage gets pulled up
+        if (this.grab && this.engine) { M.Composite.remove(this.engine.world, this.grab); this.grab = null; }
+        for (const p of this.pieces) {
+          if (p.body && this.engine) M.Composite.remove(this.engine.world, p.body);
+          p.body = null;
+          p.mode = "lifting";
+          p.fromX = p.x; p.fromY = p.y; p.fromA = p.a; p.fromS = p.s;
+          // The ones nearest the beam's centre and top go first
+          p.t = -(Math.abs(p.x - b.x) / this.W) * 1.1 - rand(0, 0.5);
+          p.spin = Math.random() < 0.5 ? -1 : 1;
+        }
+        Object.assign(u, { step: "lift", t: 0 });
+      }
+    } else if (u.step === "lift") {
+      let all = true;
+      for (const p of this.pieces) {
+        if (p.mode !== "lifting") continue;
+        p.t += dt / 1.5;
+        if (p.t < 0) {
+          // Trembling before it lets go of the ground
+          p.a = p.fromA + Math.sin(this.clock * 38 + p.hx) * 0.12 * (1 + p.t);
+          all = false;
+          continue;
+        }
+        const t = Math.min(1, p.t), ex = easeInOut(t);
+        const sway = Math.sin(t * 9 + p.spin * 3 + p.hx * 0.05) * this.cell * 1.6 * (1 - t) * t * 4;
+        p.x = p.fromX + (b.x - p.fromX) * ex + sway;
+        p.y = p.fromY + (b.y - p.fromY) * t * t;
+        p.a = p.fromA + p.spin * t * 6;
+        p.s = p.fromS * (1 - 0.88 * ex);
+        if (t >= 1) { p.mode = "held"; p.s = 0; p.x = b.x; p.y = b.y; }
+        else all = false;
+      }
+      if (all) Object.assign(u, { step: "hold", t: 0 });
+    } else if (u.step === "hold") {
+      u.beam = 0.55 + 0.45 * Math.abs(Math.sin(u.t * 9));
+      if (u.t > 1) {
+        // Drop the whole name onto the floor
+        const { w } = this.ufoSize;
+        const { Body } = M;
+        for (const p of this.pieces) {
+          p.x = b.x + rand(-w * 0.2, w * 0.2);
+          p.y = b.y + rand(0, 14);
+          p.a = rand(-Math.PI, Math.PI);
+          p.s = 0;
+          p.body = this.makeBody(p);
+          p.mode = "pending";
+          p.releaseAt = this.clock + rand(0, 0.9);
+          Body.setVelocity(p.body, { x: rand(-2.6, 2.6), y: rand(0.5, 2.5) });
+          Body.setAngularVelocity(p.body, rand(-0.3, 0.3));
+        }
+        this.sinceInteract = 0;
+        this.calmTime = 0;
+        this.setPhase("fallen");
+        Object.assign(u, { step: "release", t: 0 });
+      }
+    } else if (u.step === "release") {
+      u.beam = u.t < 1 ? 0.7 + 0.3 * Math.sin(u.t * 30) : Math.max(0, 1 - (u.t - 1) / 0.3);
+      if (u.t > 1.4) Object.assign(u, { step: "leave", t: 0, beam: 0 });
+    } else if (u.step === "leave") {
+      u.x += (160 + 1500 * u.t * u.t) * dt;
+      u.y -= (40 + 260 * u.t) * dt;
+      if (u.x - this.ufoSize.w / 2 > this.W + 40) Object.assign(u, { step: "off", t: 0 });
+    }
   }
 
   // ── Actions ──────────────────────────────────────────────
@@ -626,7 +800,8 @@ class FinaleEngine {
   toggle(px?: number, py?: number) {
     if (this.reduced) return;
     if (this.phase === "assembled") void this.drop(px, py);
-    else if (this.phase === "fallen") this.rebuild();
+    // Not while letters are still dropping out of the craft
+    else if (this.phase === "fallen" && !this.pieces.some((p) => p.mode === "pending")) this.rebuild();
   }
 
   // ── Pointer: click anywhere to toggle, drag a letter when fallen ─
@@ -698,14 +873,19 @@ export default function NameFinale() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const robotRef = useRef<HTMLDivElement>(null);
+  const ufoRef = useRef<HTMLDivElement>(null);
+  const beamRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<FinaleEngine | null>(null);
   const [phase, setPhase] = useState<Phase>("assembled");
 
   useEffect(() => {
-    if (!stageRef.current || !canvasRef.current || !robotRef.current) return;
-    const engine = new FinaleEngine(stageRef.current, canvasRef.current, robotRef.current, setPhase);
+    if (!stageRef.current || !canvasRef.current || !robotRef.current || !ufoRef.current || !beamRef.current) return;
+    const engine = new FinaleEngine(stageRef.current, canvasRef.current, robotRef.current, ufoRef.current, beamRef.current, setPhase);
     engineRef.current = engine;
+    const onTakeover = () => void engine.takeover();
+    window.addEventListener("space:takeover", onTakeover);
     return () => {
+      window.removeEventListener("space:takeover", onTakeover);
       engine.destroy();
       engineRef.current = null;
     };
@@ -738,7 +918,15 @@ export default function NameFinale() {
         }`}
         style={{ touchAction: fallen ? "none" : "pan-y" }}
       >
+        {/* Tractor beam (behind the letters) */}
+        <div ref={beamRef} aria-hidden="true" className="finale-beam absolute pointer-events-none" style={{ visibility: "hidden" }} />
+
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 w-full h-full" />
+
+        {/* The craft (positioned by the engine) */}
+        <div ref={ufoRef} aria-hidden="true" className="absolute left-0 top-0 pointer-events-none" style={{ visibility: "hidden" }}>
+          <CraftSvg idPrefix="fc" />
+        </div>
 
         <noscript>
           <p className="absolute inset-x-0 top-[38%] text-center text-5xl font-bold text-[var(--accent)]">VAIBHAV GUPTA</p>
