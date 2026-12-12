@@ -4,18 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import type MatterNS from "matter-js";
 
 /*
- * The page's closing piece.
- *  1. Decode: each letter is a 5x7 constellation of glowing blocks (some
- *     of them twinkling stars). When it scrolls into view the blocks flicker
- *     as signal noise and resolve into the name, left to right.
- *  2. Gravity: a click scatters the letters away from the click. They are
- *     real rigid bodies shaped like their blocks (matter-js), so they land,
- *     tip, slide, hook into each other and come to rest naturally.
- *     Grab and throw them.
+ * The page's closing piece, drawn on a canvas.
+ *  1. Decode: VAIBHAV GUPTA is built from hundreds of small random letters
+ *     (A–Z) on a 7x9 grid per big letter (5x7 on phones). When it scrolls
+ *     into view the small letters cycle and lock in, big letter by big letter.
+ *  2. Gravity: a click releases every small letter, rippling out from the
+ *     click. Each one is its own rigid body (matter-js): they tumble, bounce,
+ *     pile up and settle. Grab and throw them.
  *  3. Rebuild: a second click calls an AGV (the warehouse robots Vaibhav
- *     builds software for). It sweeps the floor, scoops every letter into
- *     its cargo bed, rolls to the centre and launches them back into place.
+ *     builds software for). It sweeps the floor scooping every letter into
+ *     its cargo bed, rolls to the centre and fires them back in a stream,
+ *     each to its exact spot.
  *
+ * Canvas, not DOM: ~330 moving pieces would mean ~330 style writes and
+ * repaints per frame. Each glyph is pre-rendered once as a glowing sprite.
  * matter-js is loaded only when this section comes near the screen.
  */
 
@@ -24,8 +26,23 @@ let matterPromise: Promise<Matter> | null = null;
 const loadMatter = () =>
   (matterPromise ??= import("matter-js").then((m) => ((m as unknown as { default?: Matter }).default ?? m) as Matter));
 
-// 5x7 block glyphs (the I is 3 wide)
-const GLYPHS: Record<string, string[]> = {
+type Glyphs = Record<string, string[]>;
+
+// Dense set: 7x9 (the I is 5 wide)
+const DENSE: Glyphs = {
+  V: ["1.....1", "1.....1", "1.....1", ".1...1.", ".1...1.", ".1...1.", "..1.1..", "..1.1..", "...1..."],
+  A: ["..111..", ".1...1.", "1.....1", "1.....1", "1111111", "1.....1", "1.....1", "1.....1", "1.....1"],
+  I: ["11111", "..1..", "..1..", "..1..", "..1..", "..1..", "..1..", "..1..", "11111"],
+  B: ["111111.", "1.....1", "1.....1", "1.....1", "111111.", "1.....1", "1.....1", "1.....1", "111111."],
+  H: ["1.....1", "1.....1", "1.....1", "1.....1", "1111111", "1.....1", "1.....1", "1.....1", "1.....1"],
+  G: [".11111.", "1.....1", "1......", "1......", "1..1111", "1.....1", "1.....1", "1.....1", ".11111."],
+  U: ["1.....1", "1.....1", "1.....1", "1.....1", "1.....1", "1.....1", "1.....1", "1.....1", ".11111."],
+  P: ["111111.", "1.....1", "1.....1", "1.....1", "111111.", "1......", "1......", "1......", "1......"],
+  T: ["1111111", "...1...", "...1...", "...1...", "...1...", "...1...", "...1...", "...1...", "...1..."],
+};
+
+// Light set for phones: 5x7 (the I is 3 wide)
+const LIGHT: Glyphs = {
   V: ["1...1", "1...1", "1...1", "1...1", "1...1", ".1.1.", "..1.."],
   A: [".111.", "1...1", "1...1", "11111", "1...1", "1...1", "1...1"],
   I: ["111", ".1.", ".1.", ".1.", ".1.", ".1.", "111"],
@@ -36,40 +53,47 @@ const GLYPHS: Record<string, string[]> = {
   P: ["1111.", "1...1", "1...1", "1111.", "1....", "1....", "1...."],
   T: ["11111", "..1..", "..1..", "..1..", "..1..", "..1..", "..1.."],
 };
+
 const WORDS = ["VAIBHAV", "GUPTA"];
+const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const TINTS = [
+  ["#ffffff", "#b9ffd9"], // bright
+  ["#e6fff1", "#5ee9a0"], // mint
+  ["#c9f7e4", "#2fbf7a"], // deep
+];
 
 const FLOOR_INSET = 46; // px from the stage bottom to the floor line
-const STEP_MS = 1000 / 120; // fixed physics step
-const MAX_SPEED = 26; // px per 16.7 ms (≈1560 px/s)
+const STEP_MS = 1000 / 90; // fixed physics step
+const DENSE_MIN_WIDTH = 640;
 
-type Mode = "home" | "free" | "carried" | "flying";
+type Mode = "home" | "pending" | "free" | "carried" | "flying";
 type Phase = "decoding" | "assembled" | "fallen" | "rebuilding";
 
-interface Letter {
-  el: HTMLSpanElement;
-  cells: HTMLSpanElement[];
-  glyph: string[];
-  cols: number;
-  w: number; h: number;
-  homeX: number; homeY: number;     // box centre at rest (stage px)
-  x: number; y: number; a: number; s: number; // box centre / angle / scale now
+interface Piece {
+  ch: string;
+  tint: number;
+  letter: number;          // index of the big letter it belongs to
+  hx: number; hy: number;  // home position (stage px)
+  x: number; y: number; a: number; s: number;
   mode: Mode;
   body: MatterNS.Body | null;
-  comX: number; comY: number;       // centre of mass relative to box centre (unrotated)
-  slot: number; slotA: number;
+  releaseAt: number;       // drop ripple
+  lockAt: number;          // decode
+  slotX: number; slotY: number; slotA: number;
   fromX: number; fromY: number; fromA: number; fromS: number; t: number; spin: number;
+  flash: number;
 }
 
 interface Robot {
   x: number; dir: 1 | -1;
   step: "off" | "sweep" | "center" | "launch" | "exit";
-  carried: number; launched: number; nextLaunch: number; wheel: number;
+  carried: number; launched: number; launchAcc: number; wheel: number;
+  order: Piece[];
 }
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const randChar = () => AZ[Math.floor(Math.random() * AZ.length)];
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-// Deterministic "random" so server and client render the same stars
-const isStar = (li: number, ci: number) => ((li * 31 + ci * 17) * 2654435761) % 1000 < 140;
 
 const HINTS: Record<Phase, string> = {
   decoding: "Receiving transmission…",
@@ -118,47 +142,57 @@ function AgvRobot() {
 
 /* ── Engine: plain class, outside React ───────────────────── */
 class FinaleEngine {
-  private letters: Letter[];
-  private robot: Robot = { x: -200, dir: 1, step: "off", carried: 0, launched: 0, nextLaunch: 0, wheel: 0 };
+  private ctx: CanvasRenderingContext2D;
+  private dpr = 1;
+  private W = 0;
+  private H = 0;
+  private dense = true;
+  private cell = 10;
+  private pieces: Piece[] = [];
+  private sprites: HTMLCanvasElement[][] = []; // [tint][charIndex]
+  private spriteCss = 0; // sprite size in CSS px
+  private robot: Robot = { x: -200, dir: 1, step: "off", carried: 0, launched: 0, launchAcc: 0, wheel: 0, order: [] };
   private phase: Phase = "assembled";
   private raf = 0;
   private lastFrame = 0;
   private acc = 0;
+  private clock = 0;
+  private lastDecodeTick = 0;
   private M: Matter | null = null;
   private engine: MatterNS.Engine | null = null;
   private walls: MatterNS.Body[] = [];
   private grab: MatterNS.Constraint | null = null;
-  private press: { x: number; y: number; moved: boolean; letter: Letter | null } | null = null;
-  private decodeTimer = 0;
-  private calmTime = 0;      // how long every letter has been nearly still
-  private sinceInteract = 0; // seconds since the last drop/throw/collect
+  private press: { x: number; y: number; moved: boolean; piece: Piece | null } | null = null;
+  private calmTime = 0;
+  private sinceInteract = 0;
   private ro: ResizeObserver;
   private io: IntersectionObserver;
   private preload: IntersectionObserver;
+  private fontFamily = "monospace";
+  private alive = true;
   readonly reduced: boolean;
 
   constructor(
     private stage: HTMLDivElement,
+    private canvas: HTMLCanvasElement,
     private robotEl: HTMLDivElement,
     private onPhase: (p: Phase) => void,
   ) {
+    this.ctx = canvas.getContext("2d")!;
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.letters = Array.from(stage.querySelectorAll<HTMLSpanElement>("[data-letter]")).map((el) => {
-      const glyph = GLYPHS[el.dataset.letter!];
-      return {
-        el, glyph, cols: glyph[0].length,
-        cells: Array.from(el.querySelectorAll<HTMLSpanElement>(".px")),
-        w: 0, h: 0, homeX: 0, homeY: 0, x: 0, y: 0, a: 0, s: 1,
-        mode: "home" as Mode, body: null, comX: 0, comY: 0, slot: 0, slotA: 0,
-        fromX: 0, fromY: 0, fromA: 0, fromS: 1, t: 0, spin: 1,
-      };
-    });
-    this.measure();
-    this.render();
+    const fam = getComputedStyle(document.documentElement).getPropertyValue("--font-jetbrains").trim();
+    if (fam) this.fontFamily = `${fam}, monospace`;
 
-    this.ro = new ResizeObserver(() => this.onResize());
+    this.resize(true);
+    // Sprites need the web font; rebuild once it's ready
+    document.fonts?.load(`700 16px ${this.fontFamily}`).then(() => {
+      if (!this.alive) return;
+      this.buildSprites();
+      this.draw();
+    });
+
+    this.ro = new ResizeObserver(() => this.resize(false));
     this.ro.observe(stage);
-    // Fetch the physics engine a little before it's needed
     this.preload = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting || this.reduced) return;
       this.preload.disconnect();
@@ -168,20 +202,19 @@ class FinaleEngine {
     this.io = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting || this.reduced) return;
       this.io.disconnect();
-      this.decode();
+      this.startDecode();
     }, { threshold: 0.45 });
     this.io.observe(stage);
   }
 
   destroy() {
+    this.alive = false;
     this.ro.disconnect();
     this.io.disconnect();
     this.preload.disconnect();
-    clearInterval(this.decodeTimer);
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     if (this.engine && this.M) this.M.Engine.clear(this.engine);
-    for (const l of this.letters) l.el.style.transform = "";
   }
 
   private setPhase(p: Phase) {
@@ -189,32 +222,124 @@ class FinaleEngine {
     this.onPhase(p);
   }
 
-  // Robot grows with the stage so it stays in proportion to the letters
   private get robotScale() {
-    return Math.min(1.6, Math.max(0.8, this.stage.clientWidth / 820));
+    return Math.min(1.6, Math.max(0.8, this.W / 820));
   }
 
   private get floorY() {
-    return this.stage.clientHeight - FLOOR_INSET;
+    return this.H - FLOOR_INSET;
   }
 
   // ── Layout ───────────────────────────────────────────────
-  private measure() {
-    for (const l of this.letters) {
-      l.w = l.el.offsetWidth;
-      l.h = l.el.offsetHeight;
-      l.homeX = l.el.offsetLeft + l.w / 2;
-      l.homeY = l.el.offsetTop + l.h / 2;
-      if (l.mode === "home") { l.x = l.homeX; l.y = l.homeY; }
+  /** Lays the name out on the grid; returns the home of every small letter. */
+  private layout() {
+    const glyphs = this.dense ? DENSE : LIGHT;
+    const rows = this.dense ? 9 : 7;
+    const maxCell = this.dense ? 15 : 12;
+    const pad = this.W < 640 ? 20 : 48;
+    const wordCols = WORDS.map((w) => w.split("").reduce((n, ch) => n + glyphs[ch][0].length, 0) + (w.length - 1));
+    const oneLine = wordCols[0] + 3 + wordCols[1];
+    let cell = Math.min(maxCell, (this.W - pad * 2) / oneLine);
+    const twoLines = cell < 9;
+    if (twoLines) cell = Math.min(maxCell, (this.W - pad * 2) / Math.max(...wordCols));
+    this.cell = cell;
+
+    const homes: { letter: number; x: number; y: number }[] = [];
+    const lineH = rows * cell;
+    const blockH = twoLines ? lineH * 2 + cell * 2.5 : lineH;
+    const top = Math.max(70, (this.floorY - blockH) * 0.38);
+    let letter = 0;
+    const placeWord = (word: string, x0: number, y0: number) => {
+      let x = x0;
+      for (const ch of word) {
+        const g = glyphs[ch];
+        g.forEach((row, r) =>
+          row.split("").forEach((on, c) => {
+            if (on === "1") homes.push({ letter, x: x + (c + 0.5) * cell, y: y0 + (r + 0.5) * cell });
+          }),
+        );
+        x += (g[0].length + 1) * cell;
+        letter++;
+      }
+    };
+    if (twoLines) {
+      placeWord(WORDS[0], (this.W - wordCols[0] * cell) / 2, top);
+      placeWord(WORDS[1], (this.W - wordCols[1] * cell) / 2, top + lineH + cell * 2.5);
+    } else {
+      const x0 = (this.W - oneLine * cell) / 2;
+      placeWord(WORDS[0], x0, top);
+      placeWord(WORDS[1], x0 + (wordCols[0] + 3) * cell, top);
     }
+    return homes;
+  }
+
+  private resize(first: boolean) {
+    const W = this.stage.clientWidth, H = this.stage.clientHeight;
+    if (!first && W === this.W && H === this.H) return;
+    this.W = W;
+    this.H = H;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(W * this.dpr);
+    this.canvas.height = Math.round(H * this.dpr);
+
+    // The grid density can only change while the name is standing
+    const wantDense = W >= DENSE_MIN_WIDTH;
+    const canSwap = first || this.phase === "assembled" || this.phase === "decoding";
+    if (first || (canSwap && wantDense !== this.dense)) {
+      this.dense = wantDense;
+      this.pieces = this.layout().map((h, i) => ({
+        ch: AZ[(i * 7 + h.letter * 3) % 26], // replaced by random letters on decode
+        tint: i % 3, letter: h.letter, hx: h.x, hy: h.y, x: h.x, y: h.y, a: 0, s: 1,
+        mode: "home" as Mode, body: null, releaseAt: 0, lockAt: -1,
+        slotX: 0, slotY: 0, slotA: 0, fromX: 0, fromY: 0, fromA: 0, fromS: 1, t: 0, spin: 1, flash: 0,
+      }));
+    } else {
+      const homes = this.layout();
+      this.pieces.forEach((p, i) => {
+        p.hx = homes[i].x;
+        p.hy = homes[i].y;
+        if (p.mode === "home" || p.mode === "pending") { p.x = p.hx; p.y = p.hy; }
+      });
+    }
+    this.buildSprites();
+    this.placeWalls();
+    this.draw();
+    if (this.phase === "fallen") this.wake();
+  }
+
+  /** Pre-render every glyph once per tint as a glowing sprite. */
+  private buildSprites() {
+    const css = this.cell * 1.9;
+    const size = Math.ceil(css * this.dpr);
+    this.spriteCss = size / this.dpr;
+    this.sprites = TINTS.map(([inner, outer]) =>
+      AZ.split("").map((ch) => {
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        const g = c.getContext("2d")!;
+        g.font = `700 ${this.cell * 1.02 * this.dpr}px ${this.fontFamily}`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        const grad = g.createLinearGradient(0, size * 0.25, 0, size * 0.75);
+        grad.addColorStop(0, inner);
+        grad.addColorStop(1, outer);
+        g.fillStyle = grad;
+        const y = size / 2 + this.cell * 0.04 * this.dpr;
+        g.shadowColor = "rgba(61, 220, 132, 0.85)";
+        g.shadowBlur = this.cell * 0.55 * this.dpr;
+        g.fillText(ch, size / 2, y);
+        g.shadowBlur = 0;
+        g.fillText(ch, size / 2, y);
+        return c;
+      }),
+    );
   }
 
   private placeWalls() {
     if (!this.M || !this.engine) return;
-    const { Bodies, Composite } = this.M;
-    const W = this.stage.clientWidth, H = this.stage.clientHeight, T = 400;
-    const opts = { isStatic: true, friction: 0.9, frictionStatic: 1, restitution: 0.05 };
-    // Rebuilt on resize: static bodies are cheap and this avoids scaling maths
+    const { Bodies, Composite, Sleeping } = this.M;
+    const W = this.W, H = this.H, T = 400;
+    const opts = { isStatic: true, friction: 0.8, frictionStatic: 1, restitution: 0.05 };
     if (this.walls.length) Composite.remove(this.engine.world, this.walls);
     this.walls = [
       Bodies.rectangle(W / 2, this.floorY + T / 2, W + 2 * T, T, opts), // floor
@@ -222,32 +347,32 @@ class FinaleEngine {
       Bodies.rectangle(W + T / 2, H / 2 - H, T, H * 4, opts), // right
     ];
     Composite.add(this.engine.world, this.walls);
-    // Let resting letters react to the moved walls
-    for (const b of Composite.allBodies(this.engine.world)) this.M.Sleeping.set(b, false);
+    for (const b of Composite.allBodies(this.engine.world)) Sleeping.set(b, false);
   }
 
-  private onResize() {
-    this.measure();
-    this.placeWalls();
-    this.render();
-    if (this.phase === "fallen") this.wake();
-  }
-
-  /** Box centre of a physics letter from its body's centre of mass. */
-  private syncFromBody(l: Letter) {
-    const b = l.body!;
-    const c = Math.cos(b.angle), s = Math.sin(b.angle);
-    l.a = b.angle;
-    l.x = b.position.x - (c * l.comX - s * l.comY);
-    l.y = b.position.y - (s * l.comX + c * l.comY);
-  }
-
-  private render() {
-    for (const l of this.letters) {
-      l.el.style.transform = l.mode === "home"
-        ? ""
-        : `translate(${l.x - l.homeX}px, ${l.y - l.homeY}px) rotate(${l.a}rad) scale(${l.s})`;
+  // ── Drawing ──────────────────────────────────────────────
+  private draw() {
+    const { ctx, dpr } = this;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    if (this.sprites.length) {
+      const h = this.spriteCss / 2;
+      for (const p of this.pieces) {
+        const sprite = this.sprites[p.tint][p.ch.charCodeAt(0) - 65];
+        const c = Math.cos(p.a) * p.s * dpr, s = Math.sin(p.a) * p.s * dpr;
+        ctx.setTransform(c, s, -s, c, p.x * dpr, p.y * dpr);
+        ctx.drawImage(sprite, -h, -h, h * 2, h * 2);
+        if (p.flash > 0) {
+          // Lock-in flash: add the sprite again, additively
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = p.flash;
+          ctx.drawImage(sprite, -h, -h, h * 2, h * 2);
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = "source-over";
+        }
+      }
     }
+
     const r = this.robot, re = this.robotEl, k = this.robotScale;
     re.style.width = `${120 * k}px`;
     re.style.height = `${60 * k}px`;
@@ -259,97 +384,99 @@ class FinaleEngine {
     re.querySelectorAll<SVGGElement>(".agv-wheel").forEach((g) => (g.style.transform = `rotate(${r.wheel}rad)`));
   }
 
-  // ── Decode: block noise resolving into the name ──────────
-  private decode() {
+  // ── Decode: small letters cycle, then lock big letter by big letter ─
+  private startDecode() {
     this.setPhase("decoding");
-    const start = performance.now();
-    this.decodeTimer = window.setInterval(() => {
-      const t = performance.now() - start;
-      let done = true;
-      this.letters.forEach((l, i) => {
-        const locked = t > 450 + i * 90;
-        if (!locked) done = false;
-        l.cells.forEach((c, ci) => {
-          const on = locked
-            ? l.glyph[Math.floor(ci / l.cols)][ci % l.cols] === "1"
-            : Math.random() < 0.38;
-          c.dataset.on = on ? "1" : "0";
-        });
-      });
-      if (done) {
-        clearInterval(this.decodeTimer);
-        this.setPhase("assembled");
-      }
-    }, 55);
+    this.clock = 0;
+    this.lastDecodeTick = -1;
+    for (const p of this.pieces) p.lockAt = 0.35 + p.letter * 0.08 + rand(0, 0.25);
+    this.wake();
   }
 
-  // ── Physics bodies ───────────────────────────────────────
-  /**
-   * One compound body per letter, shaped like its blocks. Blocks are merged
-   * into as few solid bars as possible (vertical stems first, then
-   * horizontal runs), which keeps contacts stable and stops thin strips
-   * from rocking or slipping through each other.
-   */
-  private makeBody(l: Letter): MatterNS.Body {
-    const { Bodies, Body } = this.M!;
-    const cell = l.w / l.cols;
-    const rows = l.glyph.length;
-    const left = l.homeX - l.w / 2, top = l.homeY - l.h / 2;
-    const on = (r: number, c: number) => l.glyph[r][c] === "1";
-    const used = l.glyph.map((row) => row.split("").map(() => false));
-    const parts: MatterNS.Body[] = [];
-    const bar = (c: number, r: number, w: number, h: number) => {
-      for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) used[y][x] = true;
-      parts.push(Bodies.rectangle(left + (c + w / 2) * cell, top + (r + h / 2) * cell, w * cell, h * cell));
-    };
-    for (let c = 0; c < l.cols; c++) {
-      for (let r = 0; r < rows; r++) {
-        if (!on(r, c) || used[r][c]) continue;
-        let e = r;
-        while (e < rows && on(e, c) && !used[e][c]) e++;
-        if (e - r >= 2) bar(c, r, 1, e - r);
+  private updateDecode() {
+    if (this.clock - this.lastDecodeTick < 0.05) return;
+    this.lastDecodeTick = this.clock;
+    let done = true;
+    for (const p of this.pieces) {
+      if (p.lockAt < 0) continue;
+      p.ch = randChar(); // the last one drawn becomes its final letter
+      if (this.clock >= p.lockAt) {
+        p.lockAt = -1;
+        p.flash = 0.8;
+      } else {
+        done = false;
       }
     }
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < l.cols; c++) {
-        if (!on(r, c) || used[r][c]) continue;
-        let e = c;
-        while (e < l.cols && on(r, e) && !used[r][e]) e++;
-        bar(c, r, e - c, 1);
-      }
-    }
-    const body = Body.create({
-      parts,
-      friction: 0.6,
-      frictionStatic: 1,
-      frictionAir: 0.012,
-      restitution: 0.12,
-      density: 0.0016,
-      sleepThreshold: 40,
-      slop: 0.02,
-    });
-    l.comX = body.position.x - l.homeX;
-    l.comY = body.position.y - l.homeY;
-    return body;
+    if (done) this.setPhase("assembled");
   }
 
+  // ── Physics ──────────────────────────────────────────────
   private ensureEngine() {
     if (this.engine || !this.M) return;
-    this.engine = this.M.Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
+    this.engine = this.M.Engine.create({ enableSleeping: true, positionIterations: 6, velocityIterations: 4 });
     this.engine.gravity.y = 1;
-    this.engine.gravity.scale = 0.0021;
+    this.engine.gravity.scale = 0.002;
     this.placeWalls();
   }
 
-  // ── Simulation step (robot + carried/flying letters) ─────
-  private step(dt: number) {
-    const W = this.stage.clientWidth;
-    const k = this.robotScale;
-    const bedTop = this.floorY - 45 * k;
-    const r = this.robot;
-    const M = this.M;
+  private makeBody(p: Piece) {
+    const size = this.cell * 0.86;
+    return this.M!.Bodies.rectangle(p.x, p.y, size, size, {
+      chamfer: { radius: size * 0.18 },
+      friction: 0.5,
+      frictionStatic: 0.8,
+      frictionAir: 0.014,
+      restitution: 0.15,
+      density: 0.002,
+      sleepThreshold: 30,
+      slop: 0.03,
+    });
+  }
 
-    for (const l of this.letters) if (l.mode === "free" && l.body) this.syncFromBody(l);
+  private stepPhysics(dt: number) {
+    if (!this.engine || !this.M) return;
+    const { Body, Engine, Sleeping, Composite } = this.M;
+    const maxSpeed = this.cell * 1.15; // per 16.7 ms; stops small pieces tunnelling
+
+    // Drop ripple: release pending pieces when their time comes
+    for (const p of this.pieces) {
+      if (p.mode === "pending" && this.clock >= p.releaseAt) {
+        p.mode = "free";
+        Composite.add(this.engine.world, p.body!);
+      }
+    }
+
+    this.acc += dt * 1000;
+    while (this.acc >= STEP_MS) {
+      for (const p of this.pieces) if (p.mode === "free" && p.body!.speed > maxSpeed) Body.setSpeed(p.body!, maxSpeed);
+      Engine.update(this.engine, STEP_MS);
+      this.acc -= STEP_MS;
+    }
+
+    // Settle: once everything is nearly still for a moment (or nobody has
+    // touched it for a while), put the letters to sleep so nothing jitters.
+    let calm = true, anyFree = false;
+    for (const p of this.pieces) {
+      if (p.mode !== "free" || !p.body) continue;
+      anyFree = true;
+      p.x = p.body.position.x;
+      p.y = p.body.position.y;
+      p.a = p.body.angle;
+      if (!p.body.isSleeping && (p.body.speed > 0.15 || p.body.angularSpeed > 0.01)) calm = false;
+    }
+    if (!anyFree) return;
+    this.sinceInteract += dt;
+    this.calmTime = calm && !this.grab ? this.calmTime + dt : 0;
+    if (this.calmTime > 0.6 || (this.sinceInteract > 12 && !this.grab)) {
+      for (const p of this.pieces) if (p.mode === "free" && p.body) Sleeping.set(p.body, true);
+    }
+  }
+
+  // ── Robot + carried/flying pieces ────────────────────────
+  private stepRobot(dt: number) {
+    const r = this.robot, k = this.robotScale;
+    const M = this.M;
+    const bedTop = this.floorY - 45 * k;
 
     const driveTo = (target: number, speed: number) => {
       const d = target - r.x;
@@ -359,65 +486,75 @@ class FinaleEngine {
       if (Math.abs(dx) > 0.01) r.dir = dx > 0 ? 1 : -1;
       return Math.abs(d) < 1;
     };
-    const collect = (l: Letter) => {
-      if (l.body && M && this.engine) M.Composite.remove(this.engine.world, l.body);
-      l.body = null;
-      l.mode = "carried";
-      l.slot = r.carried++;
-      l.slotA = rand(-0.4, 0.4);
-      this.sinceInteract = 0;
-      // Wake anything that was resting on it, so it falls naturally
-      if (M && this.engine) for (const b of M.Composite.allBodies(this.engine.world)) M.Sleeping.set(b, false);
+    let collected = false;
+    const collect = (p: Piece) => {
+      if (p.body && M && this.engine) M.Composite.remove(this.engine.world, p.body);
+      p.body = null;
+      p.mode = "carried";
+      const slot = r.carried++;
+      // A heap in the cargo bed: wide at the bottom, narrowing as it grows
+      const perRow = 16, row = Math.floor(slot / perRow), col = slot % perRow;
+      const narrow = Math.max(0.25, 1 - row / 26);
+      p.slotX = (col / (perRow - 1) - 0.5) * 70 * k * narrow + rand(-2, 2) - 7 * k;
+      p.slotY = -row * this.cell * 0.28 - rand(0, 2);
+      p.slotA = rand(-0.6, 0.6);
+      collected = true;
     };
 
     if (r.step === "sweep") {
-      const done = driveTo(W * 0.9, 720);
-      for (const l of this.letters) if (l.mode === "free" && l.x < r.x + 50 * k) collect(l);
+      const done = driveTo(this.W * 0.92, 700);
+      for (const p of this.pieces) if (p.mode === "free" && p.x < r.x + 50 * k) collect(p);
       if (done) r.step = "center";
     } else if (r.step === "center") {
-      for (const l of this.letters) if (l.mode === "free") collect(l);
-      if (driveTo(W / 2, 620)) { r.step = "launch"; r.nextLaunch = 0.25; }
-    } else if (r.step === "launch") {
-      r.nextLaunch -= dt;
-      if (r.nextLaunch <= 0 && r.launched < this.letters.length) {
-        const l = this.letters[r.launched++]; // name order: V, A, I, B, …
-        l.mode = "flying";
-        l.fromX = l.x; l.fromY = l.y; l.fromA = l.a; l.fromS = l.s; l.t = 0;
-        l.spin = Math.random() < 0.5 ? -1 : 1;
-        r.nextLaunch = 0.11;
+      for (const p of this.pieces) if (p.mode === "free") collect(p);
+      if (driveTo(this.W / 2, 620)) {
+        r.step = "launch";
+        r.order = [...this.pieces].sort((a, b) => a.hx - b.hx); // build left to right
+        r.launchAcc = -0.25 * (this.pieces.length / 2.4);
       }
-      if (this.letters.every((l) => l.mode === "home")) r.step = "exit";
+    } else if (r.step === "launch") {
+      // Fire the whole name back in about 2.4 s
+      r.launchAcc += dt * (this.pieces.length / 2.4);
+      while (r.launchAcc >= 1 && r.launched < r.order.length) {
+        r.launchAcc -= 1;
+        const p = r.order[r.launched++];
+        p.mode = "flying";
+        p.fromX = p.x; p.fromY = p.y; p.fromA = p.a; p.fromS = p.s; p.t = 0;
+        p.spin = Math.random() < 0.5 ? -1 : 1;
+      }
+      if (this.pieces.every((p) => p.mode === "home")) r.step = "exit";
     } else if (r.step === "exit") {
-      if (driveTo(W + 220, 820)) {
+      if (driveTo(this.W + 220, 820)) {
         r.step = "off";
         this.setPhase("assembled");
       }
     }
+    if (collected) {
+      this.sinceInteract = 0;
+      // Wake anything that was resting on collected pieces, so it falls
+      if (M && this.engine) for (const b of M.Composite.allBodies(this.engine.world)) M.Sleeping.set(b, false);
+    }
 
-    for (const l of this.letters) {
-      if (l.mode === "carried") {
-        // Ride in the cargo bed, shrunk down and stacked
-        const col = l.slot % 4, row = Math.floor(l.slot / 4);
-        const tx = r.x + (-24 + col * 15 + row * 5) * k * r.dir;
-        const ty = bedTop - (l.h * 0.3) / 2 - row * l.h * 0.3 * 0.55;
-        const f = Math.min(1, dt * 14);
-        l.x += (tx - l.x) * f;
-        l.y += (ty - l.y) * f;
-        l.a += (l.slotA - l.a) * f;
-        l.s += (0.3 - l.s) * f;
-      } else if (l.mode === "flying") {
-        l.t = Math.min(1, l.t + dt / 0.75);
-        const e = easeInOut(l.t);
-        const cx = (l.fromX + l.homeX) / 2, cy = Math.min(l.fromY, l.homeY) - 140;
-        l.x = (1 - e) * (1 - e) * l.fromX + 2 * (1 - e) * e * cx + e * e * l.homeX;
-        l.y = (1 - e) * (1 - e) * l.fromY + 2 * (1 - e) * e * cy + e * e * l.homeY;
-        l.a = (l.fromA + l.spin * 2 * Math.PI) * (1 - e);
-        l.s = l.fromS + (1 - l.fromS) * e;
-        if (l.t >= 1) {
-          l.mode = "home"; l.a = 0; l.s = 1; l.x = l.homeX; l.y = l.homeY;
-          l.el.classList.remove("locked");
-          void l.el.offsetWidth; // restart the lock-in flash
-          l.el.classList.add("locked");
+    for (const p of this.pieces) {
+      if (p.mode === "carried") {
+        const tx = r.x + p.slotX * r.dir;
+        const ty = bedTop - this.cell * 0.3 + p.slotY;
+        const f = Math.min(1, dt * 12);
+        p.x += (tx - p.x) * f;
+        p.y += (ty - p.y) * f;
+        p.a += (p.slotA - p.a) * f;
+        p.s += (0.62 - p.s) * f;
+      } else if (p.mode === "flying") {
+        p.t = Math.min(1, p.t + dt / 0.6);
+        const e = easeInOut(p.t);
+        const cx = (p.fromX + p.hx) / 2, cy = Math.min(p.fromY, p.hy) - 120;
+        p.x = (1 - e) * (1 - e) * p.fromX + 2 * (1 - e) * e * cx + e * e * p.hx;
+        p.y = (1 - e) * (1 - e) * p.fromY + 2 * (1 - e) * e * cy + e * e * p.hy;
+        p.a = (p.fromA + p.spin * 2 * Math.PI) * (1 - e);
+        p.s = p.fromS + (1 - p.fromS) * e;
+        if (p.t >= 1) {
+          p.mode = "home"; p.a = 0; p.s = 1; p.x = p.hx; p.y = p.hy;
+          p.flash = 1;
         }
       }
     }
@@ -426,32 +563,20 @@ class FinaleEngine {
   private tick = (now: number) => {
     const dt = this.lastFrame ? Math.min((now - this.lastFrame) / 1000, 1 / 20) : 1 / 60;
     this.lastFrame = now;
-    const live = this.letters.filter((l) => l.mode === "free" && l.body).map((l) => l.body!);
-    if (this.engine && this.M) {
-      const { Body, Engine, Sleeping } = this.M;
-      this.acc += dt * 1000;
-      while (this.acc >= STEP_MS) {
-        // Cap speed so a hard throw can't tunnel through another letter
-        for (const b of live) if (b.speed > MAX_SPEED) Body.setSpeed(b, MAX_SPEED);
-        Engine.update(this.engine, STEP_MS);
-        this.acc -= STEP_MS;
-      }
-      // Settle: once everything is nearly still for a moment (or nobody has
-      // touched it for a while), put the letters to sleep so nothing wobbles.
-      this.sinceInteract += dt;
-      const calm = live.every((b) => b.isSleeping || (b.speed < 0.2 && b.angularSpeed < 0.004));
-      this.calmTime = calm && !this.grab ? this.calmTime + dt : 0;
-      if (this.calmTime > 0.6 || (this.sinceInteract > 12 && !this.grab)) {
-        for (const b of live) Sleeping.set(b, true);
-      }
-    }
-    this.step(dt);
-    this.render();
+    this.clock += dt;
 
-    // Sleep once every letter has come to rest and nothing is happening
-    const busy = this.phase === "rebuilding" || !!this.grab ||
-      this.letters.some((l) => l.mode === "free" && l.body && !l.body.isSleeping);
-    if (!busy || this.phase === "assembled") {
+    if (this.phase === "decoding") this.updateDecode();
+    this.stepPhysics(dt);
+    if (this.robot.step !== "off") this.stepRobot(dt);
+    let flashing = false;
+    for (const p of this.pieces) {
+      if (p.flash > 0) { p.flash = Math.max(0, p.flash - dt * 2.2); flashing = true; }
+    }
+    this.draw();
+
+    const busy = this.phase === "decoding" || this.phase === "rebuilding" || !!this.grab || flashing ||
+      this.pieces.some((p) => p.mode === "pending" || (p.mode === "free" && p.body && !p.body.isSleeping));
+    if (!busy) {
       this.raf = 0;
       this.lastFrame = 0;
       this.acc = 0;
@@ -467,34 +592,33 @@ class FinaleEngine {
   // ── Actions ──────────────────────────────────────────────
   private async drop(px?: number, py?: number) {
     this.M ??= await loadMatter();
-    if (this.phase !== "assembled") return;
+    if (this.phase !== "assembled" || !this.alive) return;
     this.ensureEngine();
-    const { Body, Composite } = this.M;
-    this.measure();
-    this.placeWalls();
-    const cx = px ?? this.stage.clientWidth / 2;
-    const cy = py ?? this.stage.clientHeight * 0.3;
-    for (const l of this.letters) {
-      const body = this.makeBody(l);
-      l.body = body;
-      l.mode = "free";
-      l.x = l.homeX; l.y = l.homeY; l.a = 0; l.s = 1;
-      // A gentle push away from the click; gravity does the rest
-      const dx = l.homeX - cx, dy = l.homeY - cy;
+    const { Body } = this.M;
+    const cx = px ?? this.W / 2;
+    const cy = py ?? this.H * 0.3;
+    this.clock = 0;
+    for (const p of this.pieces) {
+      p.x = p.hx; p.y = p.hy; p.a = 0; p.s = 1;
+      const body = this.makeBody(p);
+      p.body = body;
+      p.mode = "pending";
+      const dx = p.hx - cx, dy = p.hy - cy;
       const d = Math.hypot(dx, dy) || 1;
-      const push = 9 * Math.max(0.2, 1 - d / 650); // px per 16.7 ms step
-      Body.setVelocity(body, { x: (dx / d) * push + rand(-1.5, 1.5), y: (dy / d) * push * 0.5 - rand(2, 6) });
-      Body.setAngularVelocity(body, rand(-0.08, 0.08));
-      Composite.add(this.engine!.world, body);
+      // The fall ripples outward from the click
+      p.releaseAt = d / 2600 + rand(0, 0.04);
+      const push = 4.5 * Math.max(0.15, 1 - d / 500);
+      Body.setVelocity(body, { x: (dx / d) * push + rand(-0.8, 0.8), y: (dy / d) * push * 0.5 - rand(0, 2.5) });
+      Body.setAngularVelocity(body, rand(-0.25, 0.25));
     }
     this.sinceInteract = 0;
+    this.calmTime = 0;
     this.setPhase("fallen");
     this.wake();
   }
 
   private rebuild() {
-    this.measure();
-    Object.assign(this.robot, { x: -140, dir: 1, step: "sweep", carried: 0, launched: 0, nextLaunch: 0 });
+    Object.assign(this.robot, { x: -140, dir: 1, step: "sweep", carried: 0, launched: 0, launchAcc: 0, order: [] });
     this.setPhase("rebuilding");
     this.wake();
   }
@@ -505,47 +629,46 @@ class FinaleEngine {
     else if (this.phase === "fallen") this.rebuild();
   }
 
-  // ── Pointer: click anywhere to toggle, drag letters when fallen ─
+  // ── Pointer: click anywhere to toggle, drag a letter when fallen ─
   private local(e: React.PointerEvent) {
     const r = this.stage.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
-  private letterAt(p: { x: number; y: number }) {
-    if (!this.M) return null;
-    const { Query, Bounds } = this.M;
-    const free = this.letters.filter((l) => l.mode === "free" && l.body);
-    const exact = Query.point(free.map((l) => l.body!), p)[0];
-    if (exact) return free.find((l) => l.body === exact) ?? null;
-    // Forgiving: anywhere inside a letter's bounding box
-    return free.find((l) => Bounds.contains(l.body!.bounds, p)) ?? null;
+  private pieceAt(q: { x: number; y: number }) {
+    let best: Piece | null = null, bestD = this.cell * 1.6;
+    for (const p of this.pieces) {
+      if (p.mode !== "free") continue;
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    return best;
   }
 
   pointerDown(e: React.PointerEvent) {
     if (e.button !== 0) return;
-    const p = this.local(e);
-    const letter = this.phase === "fallen" ? this.letterAt(p) : null;
-    this.press = { ...p, moved: false, letter };
+    const q = this.local(e);
+    this.press = { ...q, moved: false, piece: this.phase === "fallen" ? this.pieceAt(q) : null };
     this.stage.setPointerCapture(e.pointerId);
   }
 
   pointerMove(e: React.PointerEvent) {
     const pr = this.press;
     if (!pr) return;
-    const p = this.local(e);
-    if (!pr.moved && Math.hypot(p.x - pr.x, p.y - pr.y) > 6) {
+    const q = this.local(e);
+    if (!pr.moved && Math.hypot(q.x - pr.x, q.y - pr.y) > 6) {
       pr.moved = true;
-      const l = pr.letter;
-      if (l?.body && this.M && this.engine) {
-        // A springy pin between the pointer and the grabbed point of the letter
+      const b = pr.piece?.body;
+      if (b && this.M && this.engine) {
+        // A springy pin between the pointer and the grabbed letter
         const { Constraint, Composite, Sleeping } = this.M;
-        Sleeping.set(l.body, false);
+        Sleeping.set(b, false);
         this.grab = Constraint.create({
           pointA: { x: pr.x, y: pr.y },
-          bodyB: l.body,
-          pointB: { x: pr.x - l.body.position.x, y: pr.y - l.body.position.y },
-          stiffness: 0.12,
-          damping: 0.08,
+          bodyB: b,
+          pointB: { x: pr.x - b.position.x, y: pr.y - b.position.y },
+          stiffness: 0.15,
+          damping: 0.1,
           length: 0,
         });
         Composite.add(this.engine.world, this.grab);
@@ -553,7 +676,7 @@ class FinaleEngine {
         this.wake();
       }
     }
-    if (this.grab) this.grab.pointA = p;
+    if (this.grab) this.grab.pointA = q;
   }
 
   pointerUp(e: React.PointerEvent) {
@@ -573,13 +696,14 @@ class FinaleEngine {
 
 export default function NameFinale() {
   const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const robotRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<FinaleEngine | null>(null);
   const [phase, setPhase] = useState<Phase>("assembled");
 
   useEffect(() => {
-    if (!stageRef.current || !robotRef.current) return;
-    const engine = new FinaleEngine(stageRef.current, robotRef.current, setPhase);
+    if (!stageRef.current || !canvasRef.current || !robotRef.current) return;
+    const engine = new FinaleEngine(stageRef.current, canvasRef.current, robotRef.current, setPhase);
     engineRef.current = engine;
     return () => {
       engine.destroy();
@@ -595,7 +719,6 @@ export default function NameFinale() {
   };
 
   const fallen = phase === "fallen";
-  let letterIndex = 0;
 
   return (
     <section id="finale" aria-label="Signature" className="relative max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 mt-16">
@@ -615,34 +738,11 @@ export default function NameFinale() {
         }`}
         style={{ touchAction: fallen ? "none" : "pan-y" }}
       >
-        <div aria-hidden="true" className="finale-name flex flex-wrap justify-center px-4 pt-[96px] sm:pt-[120px]">
-          {WORDS.map((word) => (
-            <span key={word} className="finale-word">
-              {word.split("").map((ch, i) => {
-                const glyph = GLYPHS[ch];
-                const li = letterIndex++;
-                return (
-                  <span
-                    key={i}
-                    data-letter={ch}
-                    className="finale-letter"
-                    style={{ gridTemplateColumns: `repeat(${glyph[0].length}, var(--cell))` }}
-                  >
-                    {glyph.join("").split("").map((on, ci) => (
-                      <span
-                        key={ci}
-                        className="px"
-                        data-on={on === "1" ? "1" : "0"}
-                        data-star={isStar(li, ci) ? "" : undefined}
-                        style={{ "--d": `${((li * 7 + ci * 13) % 23) / 10}s` } as React.CSSProperties}
-                      />
-                    ))}
-                  </span>
-                );
-              })}
-            </span>
-          ))}
-        </div>
+        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 w-full h-full" />
+
+        <noscript>
+          <p className="absolute inset-x-0 top-[38%] text-center text-5xl font-bold text-[var(--accent)]">VAIBHAV GUPTA</p>
+        </noscript>
 
         <p aria-live="polite" className="hud-label absolute inset-x-0 bottom-[16px] text-center pointer-events-none z-10">
           {HINTS[phase]}
