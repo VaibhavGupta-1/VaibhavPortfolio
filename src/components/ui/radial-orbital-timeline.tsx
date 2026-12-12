@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { Badge } from "./badge";
 import { LiquidButton } from "./liquid-glass-button";
 import { Card } from "./card";
@@ -66,16 +66,25 @@ export function RadialOrbitalTimeline({
   ownerName = "Vaibhav Gupta",
 }: RadialOrbitalTimelineProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [orbitRotation, setOrbitRotation] = useState(270); // Starts focused on Node 1 (Novustrana)
+  const [orbitRotation, setOrbitRotation] = useState(270); // Starts with the first node (the latest experience) at the top
   const [isAutoRotating, setIsAutoRotating] = useState(true);
   const autoRotateTimer = useRef<NodeJS.Timeout | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const dragStartAngle = useRef(0);
-  const dragStartRotation = useRef(0);
+  const pointerDown = useRef(false);
+  const dragStartPoint = useRef({ x: 0, y: 0 });
+  const lastPointerAngle = useRef(0);
+  const dragRotation = useRef(0);
 
   const mounted = useMounted();
+
+  // Auto-rotation re-renders this component 20x a second, so only run it
+  // while the timeline is on screen, and never for reduced-motion users.
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(wrapperRef);
+  const reducedMotion = useReducedMotion();
+  const shouldAutoRotate = isAutoRotating && inView && !reducedMotion;
 
   const totalNodes = nodes.length;
   const radius = 120; // Radius of orbit in px
@@ -98,9 +107,13 @@ export function RadialOrbitalTimeline({
     (index: number) => {
       setSelectedIndex(index);
       setIsAutoRotating(false);
-      // Calculate target rotation to bring clicked node to the top (270 degrees)
-      const targetAngle = 270 - index * (360 / totalNodes);
-      setOrbitRotation(targetAngle);
+      // Rotation that brings the node to the top (270°), shifted by whole
+      // turns so it is the one closest to the current rotation. The rotation
+      // value is never wrapped, so this keeps the spring on the short path.
+      const baseAngle = 270 - index * (360 / totalNodes);
+      setOrbitRotation(
+        (current) => baseAngle + Math.round((current - baseAngle) / 360) * 360
+      );
     },
     [totalNodes]
   );
@@ -115,41 +128,52 @@ export function RadialOrbitalTimeline({
     selectNode(nextIdx);
   };
 
+  const pointerAngle = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = containerRef.current!.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    return Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+  };
+
+  // Drag only starts once the pointer has moved a few pixels. Capturing the
+  // pointer straight away on pointerdown redirected the click away from the
+  // node buttons, so clicking a node selected the wrong one.
+  const DRAG_THRESHOLD_PX = 4;
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
     setIsAutoRotating(false);
-    setIsDragging(true);
-
-    const rect = containerRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    const angleRad = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-    const angleDeg = angleRad * (180 / Math.PI);
-
-    dragStartAngle.current = angleDeg;
-    dragStartRotation.current = orbitRotation;
-    containerRef.current.setPointerCapture(e.pointerId);
+    pointerDown.current = true;
+    dragStartPoint.current = { x: e.clientX, y: e.clientY };
+    lastPointerAngle.current = pointerAngle(e);
+    dragRotation.current = orbitRotation;
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || !containerRef.current) return;
+    if (!pointerDown.current || !containerRef.current) return;
 
-    const rect = containerRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
+    if (!isDragging) {
+      const dx = e.clientX - dragStartPoint.current.x;
+      const dy = e.clientY - dragStartPoint.current.y;
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+      setIsDragging(true);
+      containerRef.current.setPointerCapture(e.pointerId);
+    }
 
-    const angleRad = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-    const angleDeg = angleRad * (180 / Math.PI);
-
-    const deltaAngle = angleDeg - dragStartAngle.current;
-    setOrbitRotation(dragStartRotation.current + deltaAngle);
+    // Accumulate small per-move deltas so a drag can go round any number of
+    // times; wrap each one because atan2 jumps between -180° and 180°.
+    const angle = pointerAngle(e);
+    const step = ((angle - lastPointerAngle.current + 540) % 360) - 180;
+    lastPointerAngle.current = angle;
+    dragRotation.current += step;
+    setOrbitRotation(dragRotation.current);
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
+    pointerDown.current = false;
+    if (!isDragging) return; // a plain click: let the node's onClick handle it
     setIsDragging(false);
-    if (containerRef.current) {
+    if (containerRef.current?.hasPointerCapture(e.pointerId)) {
       containerRef.current.releasePointerCapture(e.pointerId);
     }
 
@@ -176,14 +200,16 @@ export function RadialOrbitalTimeline({
 
   // Continuous slow rotation logic
   useEffect(() => {
-    if (!isAutoRotating) return;
+    if (!shouldAutoRotate) return;
 
     const interval = setInterval(() => {
-      setOrbitRotation((prev) => (prev + 0.15) % 360);
+      // Not wrapped with % 360: going 359.9° → 0° made the spring animate a
+      // full backwards turn. Snap/select logic normalises the angle itself.
+      setOrbitRotation((prev) => prev + 0.15);
     }, 50);
 
     return () => clearInterval(interval);
-  }, [isAutoRotating]);
+  }, [shouldAutoRotate]);
 
   // Pause auto-rotation when hover, resume with delay on mouse leave
   const handleMouseEnter = () => {
@@ -206,7 +232,7 @@ export function RadialOrbitalTimeline({
 
   if (!mounted) {
     return (
-      <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 w-full min-h-[460px] p-4 lg:p-8">
+      <div ref={wrapperRef} className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 w-full min-h-[460px] p-4 lg:p-8">
         <div className="relative flex items-center justify-center scale-[0.85] sm:scale-95 md:scale-100 transition-all duration-300 w-[320px] h-[320px]" />
         <Card className="flex-1 w-full max-w-[480px] min-h-[380px] border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl" />
       </div>
@@ -214,13 +240,14 @@ export function RadialOrbitalTimeline({
   }
 
   return (
-    <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 w-full min-h-[460px] p-4 lg:p-8">
+    <div ref={wrapperRef} className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 w-full min-h-[460px] p-4 lg:p-8">
       {/* LEFT: Orbital Control Center */}
       <div
         ref={containerRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         className="relative flex items-center justify-center select-none scale-[0.85] sm:scale-95 md:scale-100 transition-all duration-300 touch-none cursor-grab active:cursor-grabbing"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}

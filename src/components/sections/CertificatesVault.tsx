@@ -86,8 +86,8 @@ export default function CertificatesVault() {
           style={{
             boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.05)`,
           }}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ y: 20 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true }}
           transition={{
             delay: i * 0.08,

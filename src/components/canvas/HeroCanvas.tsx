@@ -1,14 +1,58 @@
 "use client";
 
-import { Suspense, useRef, useMemo } from "react";
+import { Suspense, useRef, useMemo, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
-  Float,
   Environment,
   MeshTransmissionMaterial,
   RoundedBox,
 } from "@react-three/drei";
 import * as THREE from "three";
+import { useInView, useReducedMotion } from "framer-motion";
+
+/* ── Animation time ───────────────────────────────────────── */
+// The canvas pauses while off-screen (frameloop "never"), and every
+// frameloop switch makes R3F reset state.clock.elapsedTime to 0. Anything
+// driven by elapsedTime then snapped back when the phone scrolled into view
+// again (the particle field visibly spun). So these animations keep their own
+// time, advanced by a capped per-frame delta, which pausing can't reset.
+const MAX_FRAME_DELTA = 1 / 20; // seconds
+
+function useAnimationTime() {
+  const time = useRef(0);
+  useFrame((_, delta) => {
+    time.current += Math.min(delta, MAX_FRAME_DELTA);
+  });
+  return time;
+}
+
+/* ── Gentle float (same motion as drei <Float>) ───────────── */
+// drei's Float reads state.clock.elapsedTime, so it jumped on resume too.
+function SmoothFloat({
+  children,
+  speed = 1,
+  rotationIntensity = 1,
+  floatIntensity = 1,
+}: {
+  children: ReactNode;
+  speed?: number;
+  rotationIntensity?: number;
+  floatIntensity?: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const time = useAnimationTime();
+
+  useFrame(() => {
+    if (!ref.current) return;
+    const t = (time.current / 4) * speed;
+    ref.current.rotation.x = (Math.cos(t) / 8) * rotationIntensity;
+    ref.current.rotation.y = (Math.sin(t) / 8) * rotationIntensity;
+    ref.current.rotation.z = (Math.sin(t) / 20) * rotationIntensity;
+    ref.current.position.y = (Math.sin(t) / 10) * floatIntensity;
+  });
+
+  return <group ref={ref}>{children}</group>;
+}
 
 /* ── Floating Device ──────────────────────────────────────── */
 function DeviceMockup() {
@@ -18,17 +62,19 @@ function DeviceMockup() {
   // Smooth tilt following cursor
   useFrame((_, delta) => {
     if (!meshRef.current) return;
+    // Capped, so a long frame can't overshoot the target.
+    const ease = Math.min(delta * 3, 1);
     const targetRotY = pointer.x * 0.3;
     const targetRotX = -pointer.y * 0.2;
     meshRef.current.rotation.y = THREE.MathUtils.lerp(
       meshRef.current.rotation.y,
       targetRotY,
-      delta * 3
+      ease
     );
     meshRef.current.rotation.x = THREE.MathUtils.lerp(
       meshRef.current.rotation.x,
       targetRotX,
-      delta * 3
+      ease
     );
   });
 
@@ -96,13 +142,17 @@ function DeviceMockup() {
   }, []);
 
   return (
-    <Float speed={2} rotationIntensity={0.15} floatIntensity={0.8}>
+    <SmoothFloat speed={2} rotationIntensity={0.15} floatIntensity={0.8}>
       <group ref={meshRef}>
         {/* Phone body - glass frame */}
         <RoundedBox args={[2.4, 4.6, 0.2]} radius={0.25} smoothness={8}>
           <MeshTransmissionMaterial
             backside
-            samples={6}
+            // Transmission re-renders the scene into an offscreen buffer every
+            // frame. A fixed 512px buffer and fewer samples cut that cost a lot
+            // with little visible difference at this size.
+            samples={4}
+            resolution={512}
             thickness={0.3}
             chromaticAberration={0.06}
             anisotropy={0.2}
@@ -147,7 +197,7 @@ function DeviceMockup() {
           </mesh>
         ))}
       </group>
-    </Float>
+    </SmoothFloat>
   );
 }
 
@@ -163,11 +213,12 @@ function Particles({ count = 60 }: { count?: number }) {
   }, [count]);
 
   const ref = useRef<THREE.Points>(null);
+  const time = useAnimationTime();
 
-  useFrame((state) => {
+  useFrame(() => {
     if (!ref.current) return;
-    ref.current.rotation.y = state.clock.getElapsedTime() * 0.02;
-    ref.current.rotation.x = Math.sin(state.clock.getElapsedTime() * 0.01) * 0.1;
+    ref.current.rotation.y = time.current * 0.02;
+    ref.current.rotation.x = Math.sin(time.current * 0.01) * 0.1;
   });
 
   return (
@@ -200,10 +251,20 @@ function CanvasLoader() {
 
 /* ── Exported Canvas ──────────────────────────────────────── */
 export default function HeroCanvas() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  // Small margin so it's already running when it scrolls back into view.
+  const inView = useInView(containerRef, { margin: "100px" });
+  const reducedMotion = useReducedMotion();
+
+  // Off-screen: stop rendering entirely. Reduced motion: render on demand
+  // only (a still scene). Otherwise animate every frame.
+  const frameloop = !inView ? "never" : reducedMotion ? "demand" : "always";
+
   return (
-    <div className="relative w-full h-full min-h-[500px]">
+    <div ref={containerRef} className="relative w-full h-full min-h-[500px]">
       <Suspense fallback={<CanvasLoader />}>
         <Canvas
+          frameloop={frameloop}
           camera={{ position: [0, 0, 7], fov: 42 }}
           dpr={[1, 1.5]}
           gl={{

@@ -125,7 +125,7 @@ function ContributionGrid() {
         <div className="flex items-center gap-1.5 mt-2">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <p className="text-[10px] text-[var(--text-muted)] font-mono">
-            {totalContributions.toLocaleString()} contributions in the last year \u00B7 Live from GitHub
+            {totalContributions.toLocaleString()} contributions in the last year · Live from GitHub
           </p>
         </div>
       )}
@@ -138,10 +138,11 @@ export default function OpenSourceMilestones() {
   const milestones = useMemo<MilestoneItem[]>(() => {
     if (repos.length === 0) return [...PINNED_MILESTONES];
 
-    // Take top repos by stars (exclude ones already pinned manually)
-    const pinnedNames = new Set(PINNED_MILESTONES.map((m) => m.repo));
-    const liveRepos: MilestoneItem[] = repos
-      .filter((r) => !pinnedNames.has(r.name))
+    // Top repos by stars. Pinned milestones are external contributions, so
+    // they never overlap with the user's own repos. The sort is stable, so
+    // ties keep the API's most-recently-pushed order.
+    const liveRepos: MilestoneItem[] = [...repos]
+      .sort((a, b) => b.stars - a.stars)
       .slice(0, 4) // Show up to 4 live repos
       .map((r) => ({
         repo: r.name,
@@ -204,8 +205,8 @@ export default function OpenSourceMilestones() {
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--bg-primary)]/30 hover:border-[var(--border-glow)] transition-all duration-400 group"
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 10 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.08 }}
           >

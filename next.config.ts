@@ -1,11 +1,8 @@
+import path from "node:path";
 import type { NextConfig } from "next";
-
-const isGithubActions = process.env.GITHUB_ACTIONS === "true";
-const repoName = process.env.GITHUB_REPOSITORY?.split("/")[1];
-const isProjectPages = Boolean(
-  isGithubActions && repoName && !repoName.endsWith(".github.io")
-);
-const basePath = isProjectPages ? `/${repoName}` : "";
+// Base path ("/VaibhavPortfolio" on GitHub Pages) lives in src/lib/site.ts so
+// page metadata can use the same value.
+import { BASE_PATH } from "./src/lib/site";
 
 const nextConfig: NextConfig = {
   output: "export",
@@ -13,8 +10,14 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  basePath,
-  assetPrefix: basePath,
+  basePath: BASE_PATH,
+  assetPrefix: BASE_PATH,
+  // Pin the project root to this folder. Otherwise Turbopack picks the
+  // highest folder with a lockfile, and a stray package-lock.json in a parent
+  // folder made it watch and cache the whole workspace.
+  turbopack: {
+    root: path.join(__dirname),
+  },
 };
 
 export default nextConfig;

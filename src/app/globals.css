@@ -323,8 +323,32 @@ body::after {
   animation: slow-bob 2.5s ease-in-out infinite;
 }
 
+/* Set by AndroidCursor only while the custom cursor is rendered.
+   Text fields keep the native I-beam. */
 @media (pointer: fine) {
-  * {
+  html.custom-cursor *:not(input):not(textarea):not(select):not([contenteditable="true"]) {
     cursor: none !important;
   }
+}
+
+/* ── Reduced motion ───────────────────────────────────────── */
+/* Stops the infinite CSS loops (spotlights, pulses, spins, shimmer, bob)
+   and smooth scrolling for visitors who ask for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* A little breathing room above sections when jumping to #links */
+section[id] {
+  scroll-margin-top: 1.5rem;
 }

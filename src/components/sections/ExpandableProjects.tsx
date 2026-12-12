@@ -69,7 +69,7 @@ export default function ExpandableProjects({ activeTab = "all" }: { activeTab?: 
         <div className="flex items-center gap-1.5 mb-3 px-1">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span className="text-[9px] font-mono text-zinc-500 uppercase tracking-wider">
-            Live from GitHub \u00B7 {repos.length} repos
+            Live from GitHub · {repos.length} repos
           </span>
         </div>
       )}
@@ -104,8 +104,8 @@ export default function ExpandableProjects({ activeTab = "all" }: { activeTab?: 
                   ? `${project.color}40`
                   : undefined,
               }}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 12 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true }}
               transition={{
                 delay: i * 0.06,
@@ -161,9 +161,9 @@ export default function ExpandableProjects({ activeTab = "all" }: { activeTab?: 
                 {isExpanded && (
                   <motion.div
                     key="detail"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
+                    initial={{ height: 0 }}
+                    animate={{ height: "auto" }}
+                    exit={{ height: 0 }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                     className="overflow-hidden"
                   >

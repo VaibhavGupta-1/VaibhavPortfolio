@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
 /* ── Config ───────────────────────────────────────────────── */
 export const GITHUB_USERNAME = "VaibhavGupta-1";
@@ -153,6 +153,16 @@ const EXCLUDED_REPOS = new Set([
   "amd-ideathon",     // Hackathon placeholder
 ]);
 
+/* ── Keep only the user's own, non-excluded repos ────────── */
+// `type=owner` still returns forks (e.g. repos forked to open PRs), which
+// would otherwise be counted and listed as the user's own projects. Repos
+// curated in REPO_METADATA always count, even if they are forks (a team
+// hackathon repo forked into this account, for example).
+function isPortfolioRepo(repo: GitHubRepo): boolean {
+  if (EXCLUDED_REPOS.has(repo.name)) return false;
+  return !repo.fork || repo.name in REPO_METADATA;
+}
+
 /* ── Infer category from language / topics ───────────────── */
 function inferCategory(repo: GitHubRepo): "android" | "ai" | "web" | "other" {
   const lang = (repo.language || "").toLowerCase();
@@ -210,28 +220,40 @@ function enrichRepo(repo: GitHubRepo, index: number): EnrichedProject {
 let cachedRepos: GitHubRepo[] | null = null;
 let cacheTimestamp = 0;
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+let inFlight: Promise<GitHubRepo[]> | null = null;
 
 async function fetchGitHubRepos(): Promise<GitHubRepo[]> {
   const now = Date.now();
   if (cachedRepos && now - cacheTimestamp < CACHE_TTL) {
     return cachedRepos;
   }
+  // Share one request between all callers (useGitHubRepos, useGitHubStats,
+  // StrictMode double-mounts) instead of firing several at once.
+  if (inFlight) return inFlight;
 
-  const res = await fetch(
-    `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=50&type=owner`,
-    {
-      headers: {
-        Accept: "application/vnd.github.v3+json",
-      },
+  inFlight = (async () => {
+    try {
+      const res = await fetch(
+        `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=50&type=owner`,
+        {
+          headers: {
+            Accept: "application/vnd.github.v3+json",
+          },
+        }
+      );
+
+      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+
+      const repos: GitHubRepo[] = await res.json();
+      cachedRepos = repos;
+      cacheTimestamp = Date.now();
+      return repos;
+    } finally {
+      inFlight = null;
     }
-  );
+  })();
 
-  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-
-  const repos: GitHubRepo[] = await res.json();
-  cachedRepos = repos;
-  cacheTimestamp = now;
-  return repos;
+  return inFlight;
 }
 
 /* ── Hook: useGitHubRepos ─────────────────────────────────── */
@@ -239,12 +261,12 @@ export function useGitHubRepos() {
   const [repos, setRepos] = useState<EnrichedProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const fetchedRef = useRef(false);
 
   useEffect(() => {
-    if (fetchedRef.current) return;
-    fetchedRef.current = true;
-
+    // No "already fetched" guard here: in dev, StrictMode mounts → cleans up →
+    // re-mounts, and a guard would skip the second run while the first is
+    // cancelled, leaving `loading` stuck. Duplicate requests are avoided by the
+    // shared in-flight promise in fetchGitHubRepos instead.
     let cancelled = false;
 
     async function load() {
@@ -253,7 +275,7 @@ export function useGitHubRepos() {
 
         if (cancelled) return;
 
-        const filtered = raw.filter((r) => !EXCLUDED_REPOS.has(r.name));
+        const filtered = raw.filter(isPortfolioRepo);
         const enriched = filtered.map((r, i) => enrichRepo(r, i));
 
         // Sort: repos with metadata first, then by recently pushed
@@ -301,7 +323,7 @@ export function useGitHubStats() {
         const repos = await fetchGitHubRepos();
         if (cancelled) return;
 
-        const filtered = repos.filter((r) => !EXCLUDED_REPOS.has(r.name));
+        const filtered = repos.filter(isPortfolioRepo);
 
         const totalStars = filtered.reduce((sum, r) => sum + r.stargazers_count, 0);
         const totalForks = filtered.reduce((sum, r) => sum + r.forks_count, 0);

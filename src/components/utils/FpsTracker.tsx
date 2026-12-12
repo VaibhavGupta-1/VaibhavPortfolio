@@ -21,7 +21,16 @@ export default function FpsTracker({
   const rafRef = useRef<number>(0);
   const lowFpsCountRef = useRef(0);
 
+  // Nothing to show and nobody listening: don't run a frame loop (it used to
+  // run, and re-render twice a second, for the whole visit while hidden).
+  const active = visible || Boolean(onLowFps);
+
   useEffect(() => {
+    if (!active) return;
+    frameTimesRef.current = [];
+    lastTimeRef.current = 0;
+    lowFpsCountRef.current = 0;
+
     const tick = (now: number) => {
       if (lastTimeRef.current === 0) {
         lastTimeRef.current = now;
@@ -59,7 +68,7 @@ export default function FpsTracker({
 
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [threshold, onLowFps]);
+  }, [active, threshold, onLowFps]);
 
   if (!visible) return null;
 
@@ -68,7 +77,7 @@ export default function FpsTracker({
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-[100] glass px-3 py-1.5 text-xs font-mono flex items-center gap-2"
+      className="fixed top-4 right-4 z-[100] glass px-3 py-1.5 text-xs font-mono flex items-center gap-2"
       style={{ borderColor: `${color}30` }}
     >
       <span

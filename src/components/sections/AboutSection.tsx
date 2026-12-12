@@ -24,7 +24,7 @@ export default function AboutSection() {
             I specialize in crafting reactive, performant, and clean-architecture Android applications using Kotlin, Jetpack Compose, Coroutines, Flow, Hilt, and Room DB. Concurrently, I integrate generative AI cognitive pipelines (leveraging Gemini, Groq, and custom inference SDKs) to ship truly adaptive mobile features.
           </p>
           <p className="text-sm md:text-base text-zinc-300 leading-relaxed font-sans">
-            Through my developer internships at Novustrana, MokshaPay, and OCENEXVR, I have experience optimizing complex UI workflows, implementing secure serverless state sync, and automating CI/CD release flows. I focus on writing maintainable, production-ready code that delivers high value to the end user.
+            Today I work at <span className="text-white font-medium">JKW Innovatics</span>, building Android apps for industrial AGVs (warehouse robots) with real-time MQTT messaging, FIFO task management, and Room-backed offline persistence. Before that, through internships at Novustrana, MokshaPay, and OCENEXVR, I optimized complex UI workflows, implemented secure serverless state sync, and automated CI/CD release flows. I focus on writing maintainable, production-ready code that delivers high value to the end user.
           </p>
         </div>
 
@@ -52,8 +52,8 @@ export default function AboutSection() {
           {stats.map((s, idx) => (
             <motion.div
               key={s.label}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 15 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: idx * 0.1, duration: 0.4 }}
               className="rounded-2xl border border-white/[0.04] bg-zinc-900/20 p-5 flex lg:flex-row items-center gap-4 hover:border-white/[0.08] hover:bg-zinc-900/40 transition-all duration-300 shadow-md relative overflow-hidden"

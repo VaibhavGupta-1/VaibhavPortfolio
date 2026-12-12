@@ -7,6 +7,7 @@ export default function AndroidCursor() {
   const [hasMouse, setHasMouse] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isHoveringLink, setIsHoveringLink] = useState(false);
+  const [isOverTextField, setIsOverTextField] = useState(false);
 
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
@@ -43,7 +44,7 @@ export default function AndroidCursor() {
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+      setIsVisible(true);
     };
 
     const handleMouseLeave = () => setIsVisible(false);
@@ -51,6 +52,10 @@ export default function AndroidCursor() {
 
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
+      // Over text fields, step aside so the native I-beam shows instead.
+      setIsOverTextField(
+        Boolean(target.closest("input, textarea, select, [contenteditable='true']"))
+      );
       if (
         target.tagName === "A" ||
         target.tagName === "BUTTON" ||
@@ -80,9 +85,19 @@ export default function AndroidCursor() {
       document.removeEventListener("mouseenter", handleMouseEnter);
       window.removeEventListener("mouseover", handleMouseOver);
     };
-  }, [cursorX, cursorY, isVisible]);
+  }, [cursorX, cursorY]);
 
-  if (!hasMouse || !isVisible) return null;
+  // Hide the native cursor only while this custom one is actually on screen.
+  // Hiding it unconditionally in CSS left no cursor at all before the first
+  // mouse move, after leaving the window, or if JS never ran.
+  const isActive = hasMouse && isVisible;
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("custom-cursor", isActive);
+    return () => root.classList.remove("custom-cursor");
+  }, [isActive]);
+
+  if (!isActive || isOverTextField) return null;
 
   return (
     <>

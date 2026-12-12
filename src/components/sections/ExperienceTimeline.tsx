@@ -5,6 +5,17 @@ import { RadialOrbitalTimeline, TimelineNode } from "../ui/radial-orbital-timeli
 
 const verifiedTimelineNodes: TimelineNode[] = [
   {
+    id: 6,
+    title: "JKW Innovatics",
+    date: "Aug 2026 - Present",
+    content:
+      "GET (on-site, Greater Noida). Developing Android applications for industrial AGV systems using Kotlin and Jetpack Compose, with real-time MQTT communication using QoS 2 messaging for task creation, tracking, and progress updates. Designed FIFO task management, station capacity logic, and Room-backed offline persistence for warehouse automation workflows.",
+    category: "Experience",
+    status: "in-progress",
+    energy: 100,
+    connectedNodes: [1],
+  },
+  {
     id: 1,
     title: "Novustrana",
     date: "Mar 2026 - Jun 2026",
@@ -13,7 +24,7 @@ const verifiedTimelineNodes: TimelineNode[] = [
     category: "Experience",
     status: "completed",
     energy: 100,
-    connectedNodes: [2],
+    connectedNodes: [6, 2],
   },
   {
     id: 2,

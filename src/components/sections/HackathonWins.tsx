@@ -69,8 +69,8 @@ export default function HackathonWins() {
           <motion.div
             key={h.event}
             className="relative pl-8 group"
-            initial={{ opacity: 0, x: -16 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ x: -16 }}
+            whileInView={{ x: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.15, type: "spring" as const, stiffness: 200 }}
           >

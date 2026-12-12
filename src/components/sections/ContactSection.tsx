@@ -14,8 +14,8 @@ export default function ContactSection() {
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
           {/* Left Column: Info */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ x: -30 }}
+            whileInView={{ x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, type: "spring", stiffness: 100 }}
             className="flex flex-col h-full justify-between"
@@ -89,8 +89,8 @@ export default function ContactSection() {
 
           {/* Right Column: Form */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ x: 30 }}
+            whileInView={{ x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, type: "spring", stiffness: 100, delay: 0.1 }}
             className="rounded-2xl border border-white/[0.06] bg-zinc-900/20 p-6 md:p-8 relative"

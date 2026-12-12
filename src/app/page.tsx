@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import BentoGrid from "@/components/sections/BentoGrid";
 import ExperienceTimeline from "@/components/sections/ExperienceTimeline";
 import ExpandableProjects from "@/components/sections/ExpandableProjects";
@@ -12,10 +12,11 @@ import ContactSection from "@/components/sections/ContactSection";
 import SkillsDashboard from "@/components/sections/SkillsDashboard";
 import AboutSection from "@/components/sections/AboutSection";
 import AndroidCursor from "@/components/ui/AndroidCursor";
+import BottomIsland from "@/components/ui/BottomIsland";
 import FpsTracker from "@/components/utils/FpsTracker";
 import HeroShaderIntro from "@/components/sections/HeroShaderIntro";
 import { FloatingPaths } from "@/components/ui/background-paths";
-import { LiquidButton, GlassFilter } from "@/components/ui/liquid-glass-button";
+import { GlassFilter } from "@/components/ui/liquid-glass-button";
 import { useState, useCallback } from "react";
 
 /* ── Lazy-load heavy 3D canvas ────────────────────────────── */
@@ -28,91 +29,13 @@ const HeroCanvas = dynamic(() => import("@/components/canvas/HeroCanvas"), {
   ),
 });
 
-/* ── Nav ──────────────────────────────────────────────────── */
-function Navbar() {
-  return (
-    <motion.nav
-      className="fixed top-0 left-0 right-0 z-50 bg-zinc-950/20 backdrop-blur-xl border-b border-white/[0.04]"
-      style={{ borderRadius: 0 }}
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ type: "spring", stiffness: 200, damping: 30, delay: 0.2 }}
-    >
-      {/* Liquid glass inner shadows */}
-      <div className="absolute inset-0 z-0 shadow-[0_0_6px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.08),inset_3px_3px_0.5px_-3px_rgba(0,0,0,0.9),inset_-3px_-3px_0.5px_-3px_rgba(0,0,0,0.85),inset_1px_1px_1px_-0.5px_rgba(0,0,0,0.6),inset_-1px_-1px_1px_-0.5px_rgba(0,0,0,0.6),inset_0_0_6px_6px_rgba(0,0,0,0.12),inset_0_0_2px_2px_rgba(0,0,0,0.06),0_0_12px_rgba(255,255,255,0.15)] dark:shadow-[0_0_8px_rgba(0,0,0,0.03),0_2px_6px_rgba(0,0,0,0.08),inset_3px_3px_0.5px_-3.5px_rgba(255,255,255,0.09),inset_-3px_-3px_0.5px_-3.5px_rgba(255,255,255,0.85),inset_1px_1px_1px_-0.5px_rgba(255,255,255,0.6),inset_-1px_-1px_1px_-0.5px_rgba(255,255,255,0.6),inset_0_0_6px_6px_rgba(255,255,255,0.12),inset_0_0_2px_2px_rgba(255,255,255,0.06),0_0_12px_rgba(0,0,0,0.15)] pointer-events-none" />
-      <div
-        className="absolute inset-0 isolate -z-10 h-full w-full overflow-hidden"
-        style={{ backdropFilter: 'url("#container-glass")' }}
-      />
-
-      <div className="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <a
-          href="#"
-          className="flex items-center gap-2.5 group"
-          id="nav-logo"
-        >
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent)] to-[var(--accent-alt)] flex items-center justify-center text-sm font-bold text-white shadow-lg shadow-[var(--accent)]/20">
-            V
-          </div>
-          <div className="flex flex-col">
-            <span
-              className="text-base font-semibold tracking-tight leading-tight group-hover:text-[var(--accent)] transition-colors"
-              style={{ fontFamily: "var(--font-outfit)" }}
-            >
-              Vaibhav Gupta
-            </span>
-            <span className="text-[10px] text-[var(--text-muted)] leading-tight">
-              Android Developer & AI Developer
-            </span>
-          </div>
-        </a>
-
-        <div className="hidden md:flex items-center gap-6 text-sm text-[var(--text-secondary)]">
-          {["Experience", "Projects", "Skills", "Certificates", "Contact"].map(
-            (item) => {
-              const anchorMap: Record<string, string> = {
-                experience: "experience",
-                projects: "projects",
-                skills: "skills",
-                certificates: "certificates",
-                contact: "contact",
-              };
-              const href = anchorMap[item.toLowerCase()] || item.toLowerCase();
-              return (
-                <a
-                  key={item}
-                  href={`#${href}`}
-                  className="hover:text-[var(--accent)] transition-colors duration-300"
-                  id={`nav-${item.toLowerCase()}`}
-                >
-                  {item}
-                </a>
-              );
-            }
-          )}
-        </div>
-
-        <a
-          href="mailto:vg1992005@gmail.com"
-          id="nav-contact-btn"
-          className="inline-block"
-        >
-          <LiquidButton size="sm" className="text-[var(--accent)] hover:text-white">
-            Let&apos;s Talk
-          </LiquidButton>
-        </a>
-      </div>
-    </motion.nav>
-  );
-}
-
 /* ── Hero Text ────────────────────────────────────────────── */
 function HeroText() {
   return (
     <div className="flex flex-col justify-center h-full p-6 lg:p-10">
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ y: 30 }}
+        animate={{ y: 0 }}
         transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
       >
         <div className="flex items-center gap-2 mb-4">
@@ -122,7 +45,8 @@ function HeroText() {
           </span>
         </div>
 
-        <h1
+        {/* h2: the intro section holds the page's single h1 (your name) */}
+        <h2
           className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-5"
           style={{ fontFamily: "var(--font-outfit)" }}
           id="hero-heading"
@@ -134,7 +58,7 @@ function HeroText() {
           <span className="block text-[var(--text-secondary)]">
             with Code & AI
           </span>
-        </h1>
+        </h2>
 
         <p className="text-base text-[var(--text-secondary)] max-w-md leading-relaxed mb-8">
           Android Developer & AI Developer specializing in Kotlin, Jetpack
@@ -200,16 +124,17 @@ export default function Home() {
   ];
 
   return (
-    <>
+    // reducedMotion="user": framer-motion skips transform/layout animations
+    // for visitors who ask their OS for reduced motion.
+    <MotionConfig reducedMotion="user">
       {/* Cinematic WebGL Shader Entrance Loader */}
       <HeroShaderIntro />
 
-      <Navbar />
 
       {/* Global SVG Liquid Glass Filter */}
       <GlassFilter />
 
-      <main id="portfolio-workspace" className="relative z-[1] pt-24 pb-12">
+      <main id="portfolio-workspace" className="relative z-[1] pt-12 pb-12">
         {/* Section 1: Hero Intro Bento Grid */}
         <section id="hero" className="mb-8">
           <BentoGrid items={bentoItems} />
@@ -404,7 +329,8 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-[1] border-t border-[var(--border)] py-8">
+      {/* Extra bottom padding keeps the footer clear of the floating island */}
+      <footer className="relative z-[1] border-t border-[var(--border)] pt-8 pb-32">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-[var(--text-muted)]">
             © {new Date().getFullYear()} Vaibhav Gupta. Built with Next.js &
@@ -422,6 +348,9 @@ export default function Home() {
 
       <FpsTracker visible={showFps} />
       <AndroidCursor />
-    </>
+
+      {/* Floating bottom navigation (replaces the old top header) */}
+      <BottomIsland />
+    </MotionConfig>
   );
 }
