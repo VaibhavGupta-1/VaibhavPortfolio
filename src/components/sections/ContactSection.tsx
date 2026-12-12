@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { LiquidButton } from "../ui/liquid-glass-button";
+import { RESUME_URL } from "@/lib/links";
 
 export default function ContactSection() {
   return (
@@ -49,7 +50,19 @@ export default function ContactSection() {
               <h5 className="text-xs font-mono uppercase tracking-wider text-zinc-500 mb-3">
                 Connect via Social Channels
               </h5>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
+                <a
+                  href={RESUME_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  id="contact-resume"
+                  className="w-full sm:w-auto justify-center inline-flex items-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold text-zinc-950 bg-[var(--accent)] hover:shadow-[0_0_16px_rgba(61,220,132,0.35)] hover:-translate-y-0.5 transition-all duration-300"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" />
+            </svg>
+                  Download résumé
+                </a>
                 <a
                   href="https://www.instagram.com/vaibhav_gupta777/"
                   target="_blank"

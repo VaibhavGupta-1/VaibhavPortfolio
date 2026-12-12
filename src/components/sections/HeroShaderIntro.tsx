@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { RESUME_URL } from "@/lib/links";
 import { motion } from "framer-motion";
 import { LiquidButton } from "../ui/liquid-glass-button";
 
@@ -106,6 +107,17 @@ export default function HeroShaderIntro() {
             className="px-6 py-3 text-sm font-semibold rounded-xl border border-white/15 bg-zinc-950/50 backdrop-blur-md text-zinc-200 hover:text-white hover:border-[var(--accent)]/40 transition-all duration-300 hover:-translate-y-0.5"
           >
             Get in Touch
+          </a>
+          <a
+            href={RESUME_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl border border-white/15 bg-zinc-950/50 backdrop-blur-md text-zinc-200 hover:text-white hover:border-[var(--accent)]/40 transition-all duration-300 hover:-translate-y-0.5"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" />
+            </svg>
+            Résumé
           </a>
         </motion.div>
       </div>
