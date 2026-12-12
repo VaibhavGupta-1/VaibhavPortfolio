@@ -18,6 +18,8 @@ import HeroShaderIntro from "@/components/sections/HeroShaderIntro";
 import SpaceBackground from "@/components/space/SpaceBackground";
 import Rockets from "@/components/space/Rockets";
 import PlanetHorizon from "@/components/space/PlanetHorizon";
+import AlienCraft from "@/components/space/AlienCraft";
+import AlienSignal from "@/components/space/AlienSignal";
 import NameFinale from "@/components/space/NameFinale";
 import { GlassFilter } from "@/components/ui/liquid-glass-button";
 import { useState, useCallback } from "react";
@@ -131,8 +133,10 @@ export default function Home() {
     <MotionConfig reducedMotion="user">
       {/* Deep-space sky (WebGL) and the rockets flying across it */}
       <SpaceBackground />
+      <AlienCraft />
       <PlanetHorizon />
       <Rockets />
+      <AlienSignal />
 
       <HeroShaderIntro />
 
@@ -223,19 +227,19 @@ export default function Home() {
         <section id="skills" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
           <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
               <div>
+                <p className="hud-label mb-2">Sector 05 · Systems loadout</p>
                 <h2
-                  className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-3"
+                  className="text-2xl md:text-3xl font-bold tracking-tight text-white"
                   style={{ fontFamily: "var(--font-outfit)" }}
                 >
-                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                  Technical Capabilities & Skills
+                  Technical Capabilities
                 </h2>
-                <p className="text-xs md:text-sm text-zinc-400 mt-1">
-                  Proficiency telemetry and system competencies across core engineering domains
-                </p>
               </div>
+              <p className="text-xs md:text-sm text-zinc-500 md:text-right">
+                Installed modules. No percentages, just shipped work.
+              </p>
             </div>
 
             {/* Interactive Skills Dashboard */}

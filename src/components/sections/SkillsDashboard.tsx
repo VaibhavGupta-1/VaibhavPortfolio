@@ -1,209 +1,238 @@
 "use client";
 
+import { useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { Glyph, useDecode } from "@/components/space/glyphs";
+import { useGitHubRepos } from "@/lib/github";
 
-interface SkillItem {
-  name: string;
-  level: number; // 0 to 100
-  icon: string;
-}
+/*
+ * Technical capabilities as installed ship modules: sharp dark panels with
+ * etched corner brackets, a line-art emblem, serial numbers and engraved
+ * skill tags. No percentage bars. A black monolith stands among them and
+ * decodes its alien inscription on hover or focus; a flight log holds the
+ * numbers.
+ */
 
-interface SkillCategory {
+interface Module {
+  code: string;
   title: string;
-  icon: string;
-  color: string; // Hex color for glow/accent
-  skills: SkillItem[];
-  description: string;
+  color: string;
+  line: string;
+  skills: string[];
+  emblem: ReactNode;
+  span: string;
 }
 
-const skillCategories: SkillCategory[] = [
+const E = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, strokeLinejoin: "miter" as const };
+
+const MODULES: Module[] = [
   {
+    code: "MOD-A1",
     title: "Android Native",
-    icon: "🤖",
-    color: "#3ddc84", // Android green
-    description: "Building performance-optimized, reactive, and architecturally clean native Android applications.",
-    skills: [
-      { name: "Kotlin", level: 95, icon: "🎯" },
-      { name: "Jetpack Compose", level: 92, icon: "🚀" },
-      { name: "Android SDK", level: 90, icon: "📦" },
-      { name: "MVVM / Clean Arch", level: 92, icon: "📐" },
-      { name: "Coroutines & Flow", level: 88, icon: "🌊" },
-      { name: "Hilt DI / Room DB", level: 85, icon: "💾" },
-    ],
+    color: "#3ddc84",
+    line: "Reactive, cleanly layered apps. Compose all the way down.",
+    skills: ["Kotlin", "Jetpack Compose", "Android SDK", "MVVM · Clean Arch", "Coroutines · Flow", "Hilt", "Room"],
+    span: "md:col-span-2",
+    emblem: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        <path {...E} d="M24 4 L41 14 V34 L24 44 L7 34 V14 Z" />
+        <path {...E} d="M24 13 L33 18.5 V29.5 L24 35 L15 29.5 V18.5 Z" strokeOpacity={0.5} />
+        <path {...E} d="M24 4 V13 M41 34 L33 29.5 M7 34 L15 29.5" strokeOpacity={0.5} />
+        <rect x="22.5" y="22.5" width="3" height="3" fill="currentColor" />
+      </svg>
+    ),
   },
   {
-    title: "AI & Intelligence",
-    icon: "🧠",
-    color: "#a3e635", // Lime green
-    description: "Integrating large language models and cognitive computing pipelines into mobile and web experiences.",
-    skills: [
-      { name: "Gemini / Groq APIs", level: 90, icon: "⚡" },
-      { name: "Prompt Engineering", level: 85, icon: "✍️" },
-      { name: "ML Kit Integration", level: 80, icon: "👁️" },
-      { name: "Structured Outputs", level: 85, icon: "📊" },
-    ],
+    code: "MOD-B2",
+    title: "AI Systems",
+    color: "#a3e635",
+    line: "LLMs wired into real products, with outputs you can trust.",
+    skills: ["Gemini API", "Groq", "Prompt design", "Structured outputs", "ML Kit"],
+    span: "",
+    emblem: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        <path {...E} d="M8 12 L24 6 L40 12 L40 36 L24 42 L8 36 Z" strokeOpacity={0.35} />
+        <path {...E} d="M8 12 L24 24 L40 12 M24 24 V42 M8 36 L24 24 L40 36 M24 6 V24" />
+        {[[8, 12], [24, 6], [40, 12], [40, 36], [24, 42], [8, 36], [24, 24]].map(([x, y]) => (
+          <rect key={`${x}-${y}`} x={x - 1.8} y={y - 1.8} width="3.6" height="3.6" fill="currentColor" />
+        ))}
+      </svg>
+    ),
   },
   {
-    title: "Web & Frontend",
-    icon: "🌐",
-    color: "#34d399", // Mint green
-    description: "Crafting beautiful, responsive, and SEO-optimized web interfaces using modern frameworks.",
-    skills: [
-      { name: "Next.js / React", level: 85, icon: "⚛️" },
-      { name: "TypeScript", level: 88, icon: "📘" },
-      { name: "JavaScript", level: 90, icon: "💛" },
-      { name: "Tailwind CSS v4", level: 92, icon: "🎨" },
-      { name: "HTML5 / CSS3", level: 95, icon: "🧱" },
-    ],
+    code: "MOD-C3",
+    title: "Web Interfaces",
+    color: "#5eead4",
+    line: "Fast, typed, deliberate frontends. This site included.",
+    skills: ["Next.js", "React", "TypeScript", "Tailwind", "Three.js · WebGL"],
+    span: "",
+    emblem: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        <rect {...E} x="9" y="9" width="30" height="30" />
+        <path {...E} d="M24 3 L45 24 L24 45 L3 24 Z" strokeOpacity={0.45} />
+        <rect {...E} x="18" y="18" width="12" height="12" />
+      </svg>
+    ),
   },
   {
-    title: "Cloud & Devops",
-    icon: "☁️",
-    color: "#fb923c", // Amber/Orange
-    description: "Deploying secure serverless resources, managing databases, and automating release workflows.",
-    skills: [
-      { name: "Firebase / Supabase", level: 90, icon: "🔥" },
-      { name: "GitHub Actions (CI/CD)", level: 82, icon: "⚙️" },
-      { name: "Git & Version Control", level: 92, icon: "📁" },
-      { name: "AWS Cloud Basics", level: 75, icon: "☁️" },
-    ],
+    code: "MOD-D4",
+    title: "Cloud & Delivery",
+    color: "#d4d4d8",
+    line: "Backends that stay up and releases that ship themselves.",
+    skills: ["Firebase", "Supabase", "GitHub Actions", "Git", "AWS basics"],
+    span: "",
+    emblem: (
+      <svg viewBox="0 0 48 48" className="w-full h-full">
+        <path {...E} d="M6 16 L24 8 L42 16 L24 24 Z" />
+        <path {...E} d="M6 24 L24 32 L42 24" strokeOpacity={0.7} />
+        <path {...E} d="M6 32 L24 40 L42 32" strokeOpacity={0.4} />
+      </svg>
+    ),
   },
 ];
 
-export default function SkillsDashboard() {
-  const [activeCategory, setActiveCategory] = useState<number>(0);
+const INSCRIPTION = ["BUILT IN KOTLIN.", "THOUGHT WITH AI.", "SHIPPED TO ORBIT."];
+
+/* ── Pieces ───────────────────────────────────────────────── */
+function Corners() {
+  return (
+    <>
+      <span className="mod-corner left-2 top-2 border-l border-t" />
+      <span className="mod-corner right-2 top-2 border-r border-t" />
+      <span className="mod-corner left-2 bottom-2 border-l border-b" />
+      <span className="mod-corner right-2 bottom-2 border-r border-b" />
+    </>
+  );
+}
+
+const reveal = (i: number) => ({
+  initial: { y: 24 },
+  whileInView: { y: 0 },
+  viewport: { once: true, margin: "-40px" },
+  transition: { duration: 0.6, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] as const },
+});
+
+function ModuleCard({ m, i }: { m: Module; i: number }) {
+  return (
+    <motion.article {...reveal(i)} className={`ship-module group ${m.span}`} style={{ "--c": m.color } as React.CSSProperties}>
+      <Corners />
+      <span className="mod-scan" aria-hidden="true" />
+      <header className="flex items-center justify-between font-mono text-[10px] tracking-[0.25em] uppercase text-zinc-500">
+        <span>{m.code}</span>
+        <span className="flex items-center gap-1.5 text-zinc-400">
+          <span className="w-1.5 h-1.5" style={{ background: m.color, boxShadow: `0 0 8px ${m.color}` }} />
+          Online
+        </span>
+      </header>
+
+      <div className="flex items-start gap-4 mt-6">
+        <div className="mod-emblem w-12 h-12 shrink-0" style={{ color: m.color }} aria-hidden="true">
+          {m.emblem}
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-xl md:text-2xl font-semibold tracking-tight text-zinc-50" style={{ fontFamily: "var(--font-outfit)" }}>
+            {m.title}
+          </h3>
+          <p className="text-[13px] text-zinc-400 mt-1 leading-relaxed">{m.line}</p>
+        </div>
+      </div>
+
+      <ul className="flex flex-wrap gap-1.5 mt-6" aria-label={`${m.title} skills`}>
+        {m.skills.map((s) => (
+          <li key={s} className="engraved-tag">{s}</li>
+        ))}
+      </ul>
+
+      <footer className="mt-auto pt-6 flex items-center gap-3 font-mono text-[9px] tracking-[0.25em] uppercase text-zinc-600">
+        <span>S/N {m.color.slice(1).toUpperCase()}-{String(m.skills.length).padStart(2, "0")}</span>
+        <span className="flex-1 h-px bg-white/[0.06]" />
+        <span>{m.skills.length} subsystems</span>
+      </footer>
+    </motion.article>
+  );
+}
+
+function Monolith({ i }: { i: number }) {
+  const [active, setActive] = useState(false);
+  const text = INSCRIPTION.join("\n");
+  const chars = useDecode(text, active, 28);
+  const lines: (typeof chars)[] = [[]];
+  chars.forEach((c, k) => (text[k] === "\n" ? lines.push([]) : lines[lines.length - 1].push(c)));
 
   return (
-    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-      {/* Category Tabs list (left side on desktop) */}
-      <div className="lg:col-span-4 flex flex-col gap-3">
-        {skillCategories.map((category, idx) => {
-          const isActive = activeCategory === idx;
-          return (
-            <motion.div
-              key={category.title}
-              onClick={() => setActiveCategory(idx)}
-              className={`rounded-2xl p-4.5 border transition-all duration-300 cursor-pointer flex items-center gap-4 relative overflow-hidden select-none ${
-                isActive
-                  ? "border-[var(--accent)] bg-zinc-900/60 shadow-[0_0_20px_rgba(61,220,132,0.06)]"
-                  : "border-white/[0.04] bg-zinc-900/10 hover:bg-zinc-900/30 hover:border-white/[0.08]"
-              }`}
-              whileHover={{ x: 4 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            >
-              {/* Highlight background on hover/active */}
-              <div
-                className="absolute -right-8 -top-8 w-16 h-16 rounded-full blur-2xl opacity-10 transition-opacity duration-300"
-                style={{ backgroundColor: category.color, opacity: isActive ? 0.2 : 0.05 }}
-              />
-
-              <span
-                className="text-2xl w-11 h-11 rounded-xl flex items-center justify-center bg-zinc-950/40 border border-white/[0.04]"
-                style={{
-                  boxShadow: `0 4px 10px rgba(0,0,0,0.15)`,
-                }}
-              >
-                {category.icon}
-              </span>
-
-              <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-semibold text-white tracking-tight">
-                  {category.title}
-                </h4>
-                <p className="text-[11px] text-zinc-400 truncate mt-0.5">
-                  {category.skills.length} core competencies
-                </p>
-              </div>
-
-              {isActive && (
-                <motion.div
-                  layoutId="skills-active-indicator"
-                  className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                />
+    <motion.div
+      {...reveal(i)}
+      className="monolith group lg:row-span-2"
+      tabIndex={0}
+      role="img"
+      aria-label={`Monolith inscription: ${INSCRIPTION.join(" ")}`}
+      onPointerEnter={() => setActive(true)}
+      onPointerLeave={() => setActive(false)}
+      onFocus={() => setActive(true)}
+      onBlur={() => setActive(false)}
+      onClick={() => setActive((a) => !a)}
+      data-active={active || undefined}
+    >
+      <span className="monolith-sheen" aria-hidden="true" />
+      <div className="relative flex flex-col h-full" aria-hidden="true">
+        <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-zinc-600">Artifact · origin unknown</span>
+        <div className="flex-1 flex flex-col justify-center gap-4 py-10">
+          {lines.map((line, li) => (
+            <p key={li} className="font-mono text-sm md:text-[15px] tracking-[0.18em] text-zinc-100 whitespace-nowrap">
+              {line.map((c, k) =>
+                c.state === "glyph" ? (
+                  <Glyph key={k} ch={c.ch} className="text-[var(--accent)]/70 mr-[0.2em]" />
+                ) : (
+                  <span key={k} className={c.state === "noise" ? "text-[var(--accent)]" : undefined}>{c.ch}</span>
+                ),
               )}
-            </motion.div>
-          );
-        })}
-      </div>
-
-      {/* Skills Detail view panel (right side on desktop) */}
-      <div className="lg:col-span-8">
-        <motion.div
-          key={activeCategory}
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="h-full rounded-3xl border border-white/[0.06] bg-zinc-900/20 p-6 md:p-8 flex flex-col justify-between"
-          style={{
-            boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.05)`,
-          }}
-        >
-          {/* Header */}
-          <div className="mb-6">
-            <h3
-              className="text-lg font-bold text-white flex items-center gap-2 mb-2"
-              style={{ fontFamily: "var(--font-outfit)" }}
-            >
-              <span className="text-xl">{skillCategories[activeCategory].icon}</span>
-              {skillCategories[activeCategory].title} Overview
-            </h3>
-            <p className="text-xs md:text-sm text-zinc-400 leading-relaxed max-w-2xl">
-              {skillCategories[activeCategory].description}
             </p>
-          </div>
-
-          {/* Creative visual skills progress bars */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5 flex-1 items-center">
-            {skillCategories[activeCategory].skills.map((skill, i) => (
-              <motion.div
-                key={skill.name}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05, duration: 0.3 }}
-                className="flex flex-col gap-1.5 group"
-              >
-                <div className="flex items-center justify-between text-xs font-medium">
-                  <span className="text-zinc-300 flex items-center gap-1.5 group-hover:text-white transition-colors">
-                    <span>{skill.icon}</span>
-                    {skill.name}
-                  </span>
-                  <span
-                    className="font-mono font-semibold"
-                    style={{ color: skillCategories[activeCategory].color }}
-                  >
-                    {skill.level}%
-                  </span>
-                </div>
-
-                {/* Glowing progress bar */}
-                <div className="w-full h-2 bg-zinc-950/60 border border-white/[0.04] rounded-full overflow-hidden relative">
-                  {/* Subtle bar background glow */}
-                  <motion.div
-                    className="h-full rounded-full"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${skill.level}%` }}
-                    transition={{ duration: 0.8, delay: i * 0.06 + 0.1, ease: "easeOut" }}
-                    style={{
-                      background: `linear-gradient(90deg, ${skillCategories[activeCategory].color}aa, ${skillCategories[activeCategory].color})`,
-                      boxShadow: `0 0 10px ${skillCategories[activeCategory].color}40`,
-                    }}
-                  />
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Telemetry bottom line */}
-          <div
-            className="border-t border-white/[0.06] pt-4 mt-6 flex items-center justify-between text-[9px] font-mono text-zinc-500 uppercase tracking-wider"
-          >
-            <span>Telemetry: {skillCategories[activeCategory].title.replace(" ", "_").toUpperCase()}_READY</span>
-            <span>Scale Calibration: 1.0</span>
-          </div>
-        </motion.div>
+          ))}
+        </div>
+        <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-zinc-600 transition-colors group-data-[active]:text-[var(--accent)]">
+          {active ? "Inscription decoded" : "Hover to decode"}
+        </span>
       </div>
+    </motion.div>
+  );
+}
+
+function FlightLog({ i }: { i: number }) {
+  const { repos } = useGitHubRepos();
+  const rows = [
+    { k: "Public repos", v: repos.length ? String(repos.length) : "25+" },
+    { k: "Hackathon", v: "Top 5", sub: "of 740+ teams" },
+    { k: "CGPA", v: "8.11" },
+    { k: "Current mission", v: "JKW", sub: "industrial AGV apps" },
+  ];
+  return (
+    <motion.div {...reveal(i)} className="ship-module md:col-span-2 lg:col-span-1" style={{ "--c": "#3ddc84" } as React.CSSProperties}>
+      <Corners />
+      <header className="font-mono text-[10px] tracking-[0.25em] uppercase text-zinc-500">Flight log</header>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-5 mt-6">
+        {rows.map((r) => (
+          <div key={r.k}>
+            <dt className="font-mono text-[9px] tracking-[0.25em] uppercase text-zinc-600">{r.k}</dt>
+            <dd className="text-2xl font-semibold text-zinc-50 mt-1 tracking-tight" style={{ fontFamily: "var(--font-outfit)" }}>
+              {r.v}
+              {r.sub && <span className="block text-[11px] font-normal text-zinc-500 tracking-normal mt-0.5">{r.sub}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </motion.div>
+  );
+}
+
+export default function SkillsDashboard() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+      <ModuleCard m={MODULES[0]} i={0} />
+      <ModuleCard m={MODULES[1]} i={1} />
+      <Monolith i={2} />
+      <ModuleCard m={MODULES[2]} i={3} />
+      <ModuleCard m={MODULES[3]} i={4} />
+      <FlightLog i={5} />
     </div>
   );
 }
