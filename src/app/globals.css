@@ -426,3 +426,44 @@ section[id] {
   from { fill: #3ddc84; }
   to { fill: #fffbe0; }
 }
+
+/* ── Project system name tags (components/projects/ProjectSystem.tsx) ── */
+.planet-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  background: rgba(3, 8, 6, 0.72);
+  color: #d7efe4;
+  font: 500 11px/1.2 var(--font-mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.3s, color 0.3s, transform 0.3s;
+  user-select: none;
+}
+
+.planet-tag:hover,
+.planet-tag[data-active] {
+  color: #fff;
+  border-color: var(--c);
+  box-shadow: 0 0 14px -4px var(--c);
+}
+
+.planet-tag-code {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  border-radius: 999px;
+  font-size: 9px;
+  color: #030806;
+  background: var(--c);
+}
+
+@media (max-width: 640px) {
+  .planet-tag { font-size: 9px; padding: 2px 7px 2px 3px; gap: 4px; }
+  .planet-tag-code { min-width: 16px; height: 14px; font-size: 8px; }
+}

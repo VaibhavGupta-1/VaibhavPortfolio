@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { motion, MotionConfig } from "framer-motion";
 import BentoGrid from "@/components/sections/BentoGrid";
 import ExperienceTimeline from "@/components/sections/ExperienceTimeline";
-import ExpandableProjects from "@/components/sections/ExpandableProjects";
+import ProjectsShowcase from "@/components/sections/ProjectsShowcase";
 import OpenSourceMilestones from "@/components/sections/OpenSourceMilestones";
 import HackathonWins from "@/components/sections/HackathonWins";
 import CertificatesVault from "@/components/sections/CertificatesVault";
@@ -103,7 +103,6 @@ function HeroText() {
 /* ── Main Page ────────────────────────────────────────────── */
 export default function Home() {
   const [showFps, setShowFps] = useState(false);
-  const [activeProjectsTab, setActiveProjectsTab] = useState("all");
 
   const handleFpsToggle = useCallback(() => {
     setShowFps((prev) => !prev);
@@ -178,62 +177,9 @@ export default function Home() {
           <ExperienceTimeline />
         </section>
 
-        {/* Section 4: Standalone Horizontal Projects Section Card */}
+        {/* Section 4: Projects as a solar system (flagship builds) */}
         <section id="projects" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
-          <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
-            {/* Content overlay */}
-            <div className="relative z-10 w-full flex flex-col gap-6">
-              {/* Header with glassmorphic filter tabs */}
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
-                <div>
-                  <h2
-                    className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-3"
-                    style={{ fontFamily: "var(--font-outfit)" }}
-                  >
-                    <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-alt)] animate-pulse" />
-                    Engineering Projects
-                  </h2>
-                  <p className="text-xs md:text-sm text-zinc-400 mt-1">
-                    Verified Android applications & Generative AI systems built with Kotlin and Compose
-                  </p>
-                </div>
-
-                {/* Glassmorphic tab filter bar */}
-                <div className="relative flex p-1 bg-zinc-900/50 backdrop-blur-md border border-white/[0.04] rounded-xl shadow-lg w-fit">
-                  {/* Sliding highlight indicator background */}
-                  {["all", "android", "ai"].map((tab) => {
-                    const isActive = activeProjectsTab === tab;
-                    return (
-                      <button
-                        key={tab}
-                        onClick={() => setActiveProjectsTab(tab)}
-                        className={`relative px-4 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-lg transition-all duration-300 cursor-pointer ${
-                          isActive ? "text-white" : "text-zinc-500 hover:text-zinc-300"
-                        }`}
-                        style={{ fontFamily: "var(--font-mono)" }}
-                      >
-                        {isActive && (
-                          <motion.div
-                            layoutId="active-projects-tab"
-                            className="absolute inset-0 rounded-lg bg-[var(--accent-alt)]/20 border border-[var(--accent-alt)]/30 z-0"
-                            transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                          />
-                        )}
-                        <span className="relative z-10">
-                          {tab === "all" ? "All Systems" : tab === "android" ? "Android Native" : "AI & Inference"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Projects spec grid wrapper */}
-              <div className="w-full">
-                <ExpandableProjects activeTab={activeProjectsTab} />
-              </div>
-            </div>
-          </div>
+          <ProjectsShowcase />
         </section>
 
         {/* Section 5: Standalone Open Source Milestones & Hackathons Section */}
