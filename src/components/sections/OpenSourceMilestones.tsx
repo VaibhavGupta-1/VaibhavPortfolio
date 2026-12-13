@@ -160,51 +160,21 @@ export default function OpenSourceMilestones() {
   }, [repos]);
 
   return (
-    <div className="p-6 lg:p-8 h-full flex flex-col">
-      {/* Header */}
-      <div className="mb-5">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-8 h-8 rounded-lg bg-[var(--accent-alt)]/10 flex items-center justify-center">
-            <svg
-              className="w-4 h-4 text-[var(--accent-alt)]"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
-              />
-            </svg>
-          </div>
-          <h3
-            className="text-lg font-semibold"
-            style={{ fontFamily: "var(--font-outfit)" }}
-          >
-            Open Source
-          </h3>
-        </div>
-        <p className="text-sm text-[var(--text-muted)]">
-          Building in public, contributing to the ecosystem
-        </p>
-      </div>
-
+    <div className="h-full flex flex-col">
       {/* Contribution heatmap */}
-      <div className="mb-5 overflow-hidden rounded-lg p-3 bg-[var(--bg-primary)]/40 border border-[var(--border)]">
+      <div className="sector-tile mb-4 overflow-hidden p-3">
         <ContributionGrid />
       </div>
 
       {/* Repos */}
-      <div className="flex flex-col gap-2.5 flex-1">
+      <div className="flex flex-col gap-2 flex-1">
         {milestones.map((m, i) => (
           <motion.a
             key={m.repo}
             href={m.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-between p-3 rounded-lg border border-[var(--border)] bg-[var(--bg-primary)]/30 hover:border-[var(--border-glow)] transition-all duration-400 group"
+            className="sector-tile flex items-center justify-between px-3.5 py-3 group"
             initial={{ y: 10 }}
             whileInView={{ y: 0 }}
             viewport={{ once: true }}
@@ -213,7 +183,7 @@ export default function OpenSourceMilestones() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
                 <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  className="w-2 h-2 shrink-0"
                   style={{ background: m.languageColor }}
                 />
                 <span className="text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">

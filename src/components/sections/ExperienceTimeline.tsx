@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { RadialOrbitalTimeline, TimelineNode } from "../ui/radial-orbital-timeline";
 
 const verifiedTimelineNodes: TimelineNode[] = [
@@ -72,52 +71,45 @@ const verifiedTimelineNodes: TimelineNode[] = [
   },
 ];
 
+/** One-line summary per node for the log (keyed by node id). */
+const SUMMARY: Record<number, string> = {
+  6: "GET · Android for industrial AGV robots, MQTT (QoS 2), offline-first task queues",
+  1: "Mobile Developer Intern · Kotlin, Compose, Firebase, résumé and LinkedIn auto-fill",
+  2: "Android Developer Intern · sole Android developer on a fintech lending app",
+  3: "Android Developer Intern · offline-first inspection app, Room and background sync",
+  4: "Supercontributor · 6+ merged PRs to Android and Kotlin projects",
+  5: "Merged PR in the MetaBrainz organization (feed UI and state handling)",
+};
+
 export default function ExperienceTimeline() {
   return (
-    <div className="w-full max-w-5xl mx-auto rounded-2xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6">
-      {/* Title Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
-        <div>
-          <h2
-            className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-3"
-            style={{ fontFamily: "var(--font-outfit)" }}
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse" />
-            Career Flight Control Center
-          </h2>
-          <p className="text-xs md:text-sm text-zinc-400 mt-1">
-            Immersive orbital command center tracking industry experiences and major milestones
-          </p>
-        </div>
-
-        {/* Dynamic Telemetry legend */}
-        <div className="flex items-center gap-4 text-[10px] font-mono text-zinc-500">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/10" />
-            <span>[ EXP ]</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full border border-zinc-700 bg-zinc-800" />
-            <span>[ MILESTONE ]</span>
-          </div>
-        </div>
+    <div className="flex flex-col gap-8">
+      {/* Orbital view: click a node to inspect it */}
+      <div className="w-full flex items-center justify-center">
+        <RadialOrbitalTimeline nodes={verifiedTimelineNodes} ownerName="Vaibhav Gupta" />
       </div>
 
-      {/* Main Radial Orbital timeline engine inside glassmorphic layout */}
-      <div className="flex-1 w-full flex items-center justify-center">
-        <RadialOrbitalTimeline
-          nodes={verifiedTimelineNodes}
-          ownerName="Vaibhav Gupta"
-        />
-      </div>
-
-      {/* Control center interface help text */}
-      <div className="border-t border-white/[0.06] pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] text-zinc-500 font-mono">
-        <span>ORBIT SCANNER CALIBRATION: OK</span>
-        <span className="animate-pulse">
-          ⚡ CLICK NODES OR DRAG CONTROL TO ADJUST RADIAL ALIGNMENT ⚡
-        </span>
-        <span>SECTOR: 0x28 compose_flight_path</span>
+      {/* The same history as a scannable log */}
+      <div>
+        <p className="sector-subhead">Mission log</p>
+        <ol className="flex flex-col gap-2">
+          {verifiedTimelineNodes.map((n) => {
+            const live = n.status === "in-progress";
+            return (
+              <li key={n.id} className="sector-tile grid grid-cols-1 md:grid-cols-[11rem_12rem_1fr] gap-x-5 gap-y-1 px-4 py-3.5">
+                <span className="font-mono text-[11px] tracking-wider text-zinc-500 flex items-center gap-2">
+                  {live && <span className="w-1.5 h-1.5 bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" aria-hidden="true" />}
+                  {n.date}
+                </span>
+                <span className="text-sm font-semibold text-zinc-100">
+                  {n.title}
+                  {live && <span className="sr-only"> (current)</span>}
+                </span>
+                <span className="text-[13px] text-zinc-400 leading-relaxed">{SUMMARY[n.id] ?? n.content}</span>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/spaceEvents";
 
@@ -20,6 +21,7 @@ type Star = { a: number; r: number; v: number; w: number; tint: number };
 const TINTS = ["#ffffff", "#c9ffe2", "#3ddc84", "#5eead4"];
 
 function jump(id: string) {
+  track("warp", { to: id });
   const el = document.getElementById(id);
   if (!el) return;
   const html = document.documentElement;

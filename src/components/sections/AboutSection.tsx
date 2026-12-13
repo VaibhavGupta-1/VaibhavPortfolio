@@ -7,9 +7,9 @@ export default function AboutSection() {
   const ghStats = useGitHubStats();
 
   const stats = [
-    { label: "Engineering Projects", value: ghStats ? `${ghStats.totalRepos}` : "8+", icon: "📂", color: "#3ddc84" },
-    { label: "GitHub Stars", value: ghStats ? `${ghStats.totalStars}` : "—", icon: "⭐", color: "#a3e635" },
-    { label: "Completed Internships", value: "3", icon: "💼", color: "#34d399" },
+    { label: "Public repos", value: ghStats ? `${ghStats.totalRepos}` : "25+", code: "REP" },
+    { label: "GitHub stars", value: ghStats ? `${ghStats.totalStars}` : "—", code: "STR" },
+    { label: "Internships completed", value: "3", code: "INT" },
   ];
 
   return (
@@ -29,9 +29,9 @@ export default function AboutSection() {
         </div>
 
         {/* Education sub-panel */}
-        <div className="border-t border-white/[0.06] pt-5 mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="sector-tile px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <span className="text-xl mt-0.5">🎓</span>
+            <span className="font-mono text-[9px] tracking-[0.25em] text-zinc-600 mt-1">EDU</span>
             <div>
               <h4 className="text-sm font-semibold text-white">ABES Engineering College</h4>
               <p className="text-[11px] text-zinc-400">B.Tech in Computer Science & Engineering (Data Science)</p>
@@ -47,8 +47,8 @@ export default function AboutSection() {
       </div>
 
       {/* Stats Cards (Right side) */}
-      <div className="lg:col-span-5 flex flex-col gap-4 justify-center">
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
+      <div className="lg:col-span-5 flex flex-col gap-3 justify-center">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
           {stats.map((s, idx) => (
             <motion.div
               key={s.label}
@@ -56,37 +56,24 @@ export default function AboutSection() {
               whileInView={{ y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: idx * 0.1, duration: 0.4 }}
-              className="rounded-2xl border border-white/[0.04] bg-zinc-900/20 p-5 flex lg:flex-row items-center gap-4 hover:border-white/[0.08] hover:bg-zinc-900/40 transition-all duration-300 shadow-md relative overflow-hidden"
+              className="sector-tile px-5 py-4 flex items-center justify-between gap-4"
             >
-              {/* Radial gradient background light */}
-              <div 
-                className="absolute -right-8 -top-8 w-16 h-16 rounded-full blur-xl opacity-5 pointer-events-none"
-                style={{ backgroundColor: s.color }}
-              />
-
-              <span className="text-2xl w-11 h-11 rounded-xl flex items-center justify-center bg-zinc-950/40 border border-white/[0.04] shadow-sm">
-                {s.icon}
-              </span>
               <div>
-                <span
-                  className="text-xl md:text-2xl font-bold text-white block leading-none mb-1"
-                  style={{ fontFamily: "var(--font-outfit)" }}
-                >
+                <span className="block font-mono text-[9px] tracking-[0.25em] uppercase text-zinc-500 mb-1.5">{s.label}</span>
+                <span className="text-3xl font-semibold text-white tracking-tight leading-none" style={{ fontFamily: "var(--font-outfit)" }}>
                   {s.value}
                 </span>
-                <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider font-mono block">
-                  {s.label}
-                </span>
               </div>
+              <span aria-hidden="true" className="font-mono text-[9px] tracking-[0.25em] text-zinc-700">{s.code}</span>
             </motion.div>
           ))}
         </div>
 
         {ghStats && (
-          <div className="flex items-center justify-center gap-1.5 mt-2 lg:mt-0 opacity-60">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#3ddc84] animate-pulse" />
-            <span className="text-[8px] font-mono text-zinc-500 uppercase tracking-wider">
-              System Sync: Live GitHub API Connected
+          <div className="flex items-center gap-1.5 mt-1">
+            <span className="w-1.5 h-1.5 bg-[#3ddc84]" />
+            <span className="text-[9px] font-mono text-zinc-600 uppercase tracking-[0.2em]">
+              Live from GitHub
             </span>
           </div>
         )}

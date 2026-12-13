@@ -704,3 +704,76 @@ section[id] {
     #030806;
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 60px -30px rgba(61, 220, 132, 0.5);
 }
+
+/* ── Sector panels (components/ui/SectorPanel.tsx) ─────────── */
+.sector-panel {
+  position: relative;
+  width: 100%;
+  padding: 28px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px) 0 0 / 100% 28px,
+    rgba(4, 9, 7, 0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+
+@media (min-width: 768px) {
+  .sector-panel { padding: 36px 36px; }
+}
+
+.sector-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: rgba(61, 220, 132, 0.45);
+  pointer-events: none;
+}
+
+.sector-corner-lg { width: 16px; height: 16px; border-color: rgba(61, 220, 132, 0.35); }
+
+/* A sharp row/tile inside a panel */
+.sector-tile {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  background: rgba(3, 6, 5, 0.6);
+  transition: border-color 0.35s, background-color 0.35s;
+}
+
+.sector-tile:hover { border-color: color-mix(in srgb, var(--c, #3ddc84) 35%, transparent); background: rgba(6, 12, 9, 0.75); }
+
+.sector-subhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #71817a;
+}
+
+.sector-subhead::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ── 404 ───────────────────────────────────────────────────── */
+.lost-sat { animation: lost-drift 9s ease-in-out infinite; }
+.lost-blink { animation: lost-blink 1.6s steps(1) infinite; }
+
+@keyframes lost-drift {
+  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
+  50% { transform: translate(6px, -8px) rotate(6deg); }
+}
+
+@keyframes lost-blink { 50% { opacity: 0.15; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lost-sat, .lost-blink { animation: none; }
+}

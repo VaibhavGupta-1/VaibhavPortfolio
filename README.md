@@ -88,6 +88,16 @@ To ensure GitHub Pages displays the website correctly instead of rendering the r
 
 ---
 
+## 📈 Analytics (optional)
+
+The site can report page views and a few events to [Umami](https://umami.is), which sets no cookies and collects no personal data. It is off until configured:
+
+1. Create a free Umami Cloud account (or self-host Umami) and add a website for the portfolio's URL.
+2. In this repo, open **Settings → Secrets and variables → Actions → Variables** and add `UMAMI_WEBSITE_ID` with the website id. If you self-host, also add `UMAMI_SRC` with your script URL.
+3. Re-run the deploy workflow.
+
+Events tracked: `resume-open`, `project-source`, `mission-log-open`, `terminal-open`, `terminal-command` (command name only), `warp` and `alien-takeover`. Visitors with Do Not Track on are skipped.
+
 ## 🎨 Design System
 
 The application relies on a modern glassmorphic dark-theme design. Details on custom typography (`Outfit`, `Inter`, `Geist Mono`), custom transitions, color tokens (`zinc-950`, `violet-400`, `cyan-400`), and spacing rules are documented in [DESIGN.md](DESIGN.md).

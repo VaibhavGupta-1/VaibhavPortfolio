@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import type MatterNS from "matter-js";
 import { CraftSvg } from "./AlienCraft";
@@ -683,6 +684,7 @@ class FinaleEngine {
     const { h } = this.ufoSize;
     Object.assign(this.ufo, { step: "descend", t: 0, x: this.W / 2, y: -h - 40, beam: 0 });
     this.setPhase("takeover");
+    track("alien-takeover");
     this.wake();
   }
 

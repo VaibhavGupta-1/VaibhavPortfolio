@@ -4,7 +4,10 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { FEATURED } from "@/components/projects/featured";
+import Link from "next/link";
 import { useGitHubRepos, GITHUB_USERNAME } from "@/lib/github";
+import { missionByRepo } from "@/components/projects/missionLogs";
+import { Corners } from "@/components/ui/SectorPanel";
 
 /*
  * Projects as a solar system: four flagship builds, each its own planet.
@@ -21,7 +24,6 @@ const ProjectSystem = dynamic(() => import("@/components/projects/ProjectSystem"
   ),
 });
 
-const CATEGORY_LABEL = { android: "Android", ai: "AI · Android", web: "Web", other: "Project" } as const;
 
 const GitHubIcon = () => (
   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -35,14 +37,16 @@ export default function ProjectsShowcase() {
   const project = FEATURED[selected];
   const live = repos.find((r) => r.name === project.repo);
   const totalRepos = repos.length;
+  const log = missionByRepo(project.repo);
 
   return (
-    <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden shadow-2xl">
+    <div className="sector-panel !p-0 overflow-hidden">
+      <Corners size="lg" />
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 p-6 md:p-8 pb-0 md:pb-0">
         <div>
-          <p className="hud-label mb-2">Sector 04 · Project systems</p>
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white" style={{ fontFamily: "var(--font-outfit)" }}>
+          <p className="hud-label mb-2">Sector 03 · Project systems</p>
+          <h2 id="projects-title" className="text-2xl md:text-3xl font-bold tracking-tight text-white" style={{ fontFamily: "var(--font-outfit)" }}>
             Flagship builds, one world each
           </h2>
           <p className="text-xs md:text-sm text-zinc-400 mt-1.5">
@@ -82,7 +86,7 @@ export default function ProjectsShowcase() {
                   aria-selected={active}
                   aria-controls="project-dossier"
                   onClick={() => setSelected(i)}
-                  className={`group flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                  className={`group flex items-center gap-2.5 rounded-[3px] border px-3 py-2.5 text-left transition-colors cursor-pointer ${
                     active ? "bg-white/[0.06]" : "border-white/[0.06] hover:bg-white/[0.03]"
                   }`}
                   style={{ borderColor: active ? `${p.color}66` : undefined }}
@@ -102,7 +106,7 @@ export default function ProjectsShowcase() {
             id="project-dossier"
             role="tabpanel"
             aria-live="polite"
-            className="relative flex-1 rounded-2xl border bg-zinc-950/40 overflow-hidden"
+            className="relative flex-1 rounded-[3px] border bg-zinc-950/40 overflow-hidden"
             style={{ borderColor: `${project.color}33` }}
           >
             <div aria-hidden="true" className="absolute -top-24 -right-24 w-56 h-56 rounded-full blur-3xl transition-colors duration-500"
@@ -137,7 +141,7 @@ export default function ProjectsShowcase() {
 
                 <div className="flex flex-wrap gap-2">
                   <span className="rounded-md bg-white/[0.05] px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                    {CATEGORY_LABEL[project.category]}
+                    {log?.kicker ?? project.category}
                   </span>
                   {live?.language && (
                     <span className="rounded-md bg-white/[0.05] px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-400">
@@ -162,9 +166,11 @@ export default function ProjectsShowcase() {
                   ))}
                 </div>
 
-                <div className="flex items-center gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <a
                     href={project.github}
+                    data-umami-event="project-source"
+                    data-umami-event-project={project.repo}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-transform hover:-translate-y-0.5"
@@ -172,6 +178,16 @@ export default function ProjectsShowcase() {
                   >
                     <GitHubIcon /> View source
                   </a>
+                  {log && (
+                    <Link
+                      href={`/missions/${log.slug}/`}
+                      data-umami-event="mission-log-open"
+                      data-umami-event-project={project.repo}
+                      className="rounded-xl border border-white/10 px-4 py-2.5 text-sm text-zinc-200 hover:text-white hover:border-white/25 transition-colors"
+                    >
+                      Read mission log <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => setSelected((selected + 1) % FEATURED.length)}

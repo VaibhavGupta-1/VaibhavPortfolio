@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { track } from "@/lib/analytics";
 import { motion, AnimatePresence } from "framer-motion";
 import { FEATURED } from "@/components/projects/featured";
 import { RESUME_URL, GITHUB_URL, LINKEDIN_URL } from "@/lib/links";
@@ -60,6 +61,7 @@ export default function MissionTerminal() {
   const [hIndex, setHIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const [onIntro, setOnIntro] = useState(true);
 
@@ -99,8 +101,39 @@ export default function MissionTerminal() {
   }, [open, show, hide]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (!open) return;
+    inputRef.current?.focus();
+    track("terminal-open");
+    // Focus trap: anything that pulls focus out of the open dialog (a click
+    // behind it, a stray Tab) sends it back to the prompt.
+    const guard = (e: FocusEvent) => {
+      const d = dialogRef.current;
+      if (d && e.target instanceof Node && !d.contains(e.target)) inputRef.current?.focus();
+    };
+    document.addEventListener("focusin", guard);
+    return () => document.removeEventListener("focusin", guard);
   }, [open]);
+
+  /** Tab / Shift+Tab cycle through the dialog's controls and never leave it. */
+  const trapTab = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab" || e.defaultPrevented) return;
+    const d = dialogRef.current;
+    if (!d) return;
+    const items = Array.from(
+      d.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+    ).filter((el) => el.offsetParent !== null);
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey && (active === first || !d.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (active === last || !d.contains(active))) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -118,6 +151,9 @@ export default function MissionTerminal() {
     const say = (body: ReactNode, kind: Line["kind"] = "out") => out.push({ kind, body });
     const [cmd = "", ...args] = text.split(/\s+/);
     const arg = args.join(" ").toLowerCase();
+    // Only known command names are counted, never free text.
+    const known = (COMMANDS as readonly string[]).includes(cmd.toLowerCase());
+    if (cmd) track("terminal-command", { cmd: known ? cmd.toLowerCase() : "unknown" });
 
     switch (cmd.toLowerCase()) {
       case "":
@@ -256,7 +292,8 @@ export default function MissionTerminal() {
       const next = Math.max(-1, Math.min(history.length - 1, hIndex + (e.key === "ArrowUp" ? 1 : -1)));
       setHIndex(next);
       setInput(next === -1 ? "" : history[next]);
-    } else if (e.key === "Tab") {
+    } else if (e.key === "Tab" && !e.shiftKey) {
+      // Tab completes; Shift+Tab moves focus (handled by trapTab).
       e.preventDefault();
       const [cmd, ...rest] = input.split(" ");
       if (rest.length === 0) {
@@ -297,8 +334,10 @@ export default function MissionTerminal() {
             onMouseDown={(e) => e.target === e.currentTarget && hide()}
           >
             <motion.div
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
+              onKeyDown={trapTab}
               aria-label="Mission terminal"
               className="terminal-panel w-full max-w-2xl mt-14 sm:mt-0"
               initial={{ y: 18, scale: 0.98 }}
@@ -311,7 +350,7 @@ export default function MissionTerminal() {
                 <span>
                   <span className="text-[var(--accent)]">●</span> Mission terminal · VG-01
                 </span>
-                <button type="button" onClick={hide} className="hover:text-zinc-200 transition-colors cursor-pointer">
+                <button type="button" onClick={hide} aria-label="Close terminal" className="hover:text-zinc-200 transition-colors cursor-pointer">
                   Esc
                 </button>
               </div>

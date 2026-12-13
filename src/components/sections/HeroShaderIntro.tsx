@@ -111,6 +111,8 @@ export default function HeroShaderIntro() {
           </a>
           <a
             href={RESUME_URL}
+            data-umami-event="resume-open"
+            data-umami-event-from="intro"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl border border-white/15 bg-zinc-950/50 backdrop-blur-md text-zinc-200 hover:text-white hover:border-[var(--accent)]/40 transition-all duration-300 hover:-translate-y-0.5"

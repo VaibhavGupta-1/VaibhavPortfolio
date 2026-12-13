@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
+import { GITHUB_URL, LINKEDIN_URL } from "@/lib/links";
+import Analytics from "@/components/analytics/Analytics";
 
 // Built by app/og.png/route.tsx. Absolute, because base-path handling for
 // relative metadata URLs is not applied on GitHub Pages project sites.
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
   title: "Vaibhav Gupta — Android Developer & AI Developer",
   description:
-    "Portfolio of Vaibhav Gupta: Android Developer & AI Developer specializing in Kotlin, Jetpack Compose, Generative AI (Gemini/Groq APIs), MVVM, and Clean Architecture.",
+    "Vaibhav Gupta is an Android and AI developer who builds Kotlin and Jetpack Compose apps with Gemini and Groq inside. Three internships, Hacktoberfest 2025 Supercontributor, top 5 of 740+ hackathon teams.",
   keywords: [
     "Vaibhav Gupta",
     "Android Developer",
@@ -62,6 +64,20 @@ export const metadata: Metadata = {
   },
 };
 
+// Structured data for search engines: who this site is about.
+const PERSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Vaibhav Gupta",
+  url: SITE_URL,
+  image: OG_IMAGE.url,
+  jobTitle: "Android & AI Developer",
+  worksFor: { "@type": "Organization", name: "JKW Innovatics" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "ABES Engineering College" },
+  knowsAbout: ["Android", "Kotlin", "Jetpack Compose", "Generative AI", "Gemini API", "Groq API", "Clean Architecture"],
+  sameAs: [GITHUB_URL, LINKEDIN_URL],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -74,7 +90,12 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="noise-overlay min-h-full flex flex-col relative z-[1]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_LD).replace(/</g, "\\u003c") }}
+        />
         {children}
+        <Analytics />
       </body>
     </html>
   );

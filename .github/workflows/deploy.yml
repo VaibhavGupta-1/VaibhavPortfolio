@@ -40,6 +40,11 @@ jobs:
 
       - name: Build static export
         run: npm run build
+        env:
+          # Optional, privacy-friendly analytics (Umami). Set these as
+          # repository variables; when the id is empty, no script is added.
+          NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          NEXT_PUBLIC_UMAMI_SRC: ${{ vars.UMAMI_SRC }}
 
       - name: Verify build output
         run: |

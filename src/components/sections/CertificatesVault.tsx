@@ -1,13 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { LiquidButton } from "../ui/liquid-glass-button";
 
 interface Certificate {
   title: string;
   issuer: string;
   date: string;
-  icon: string;
   color: string;
   description: string;
   url: string;
@@ -18,7 +16,6 @@ const certificates: Certificate[] = [
     title: "Introduction to Android Mobile Application Development",
     issuer: "Meta (via Coursera)",
     date: "Feb 2025",
-    icon: "🤖",
     color: "#3ddc84",
     description:
       "Core fundamentals of Android UI/UX, layouts, activity life cycles, and Kotlin-based application architecture.",
@@ -28,7 +25,6 @@ const certificates: Certificate[] = [
     title: "AWS Academy Cloud Foundations",
     issuer: "Amazon Web Services",
     date: "Aug 2025",
-    icon: "☁️",
     color: "#ff9900",
     description:
       "AWS Academy Graduate certification covering core cloud concepts, AWS services, security, architecture, pricing, and support.",
@@ -38,7 +34,6 @@ const certificates: Certificate[] = [
     title: "Generative AI Virtual Internship",
     issuer: "IBM",
     date: "Jul 2024",
-    icon: "🧠",
     color: "#a78bfa",
     description:
       "Applied Generative AI virtual internship focused on building and deploying real-world generative AI solutions using IBM tools and frameworks.",
@@ -48,7 +43,6 @@ const certificates: Certificate[] = [
     title: "Introduction to Internet of Things",
     issuer: "IIT Kharagpur (NPTEL)",
     date: "Sep 2024",
-    icon: "🔌",
     color: "#22d3ee",
     description:
       "Comprehensive curriculum covering IoT networking protocols, sensor integration, cloud analytics, and industrial implementations.",
@@ -58,7 +52,6 @@ const certificates: Certificate[] = [
     title: "Data Analytics with Python",
     issuer: "IIT Roorkee (NPTEL)",
     date: "Mar 2024",
-    icon: "📊",
     color: "#60a5fa",
     description:
       "Advanced data analytics methods, data cleaning, visualization, statistical modeling, and machine learning using Python libraries.",
@@ -68,7 +61,6 @@ const certificates: Certificate[] = [
     title: "Introduction to Industry 4.0 and Industrial IIoT",
     issuer: "IIT Kharagpur (NPTEL)",
     date: "Sep 2024",
-    icon: "🏭",
     color: "#fb923c",
     description:
       "Smart manufacturing, industrial internet of things (IIoT), cyber-physical systems, and industrial digitalization trends.",
@@ -78,79 +70,37 @@ const certificates: Certificate[] = [
 
 export default function CertificatesVault() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
       {certificates.map((cert, i) => (
-        <motion.div
+        <motion.article
           key={cert.title}
-          className="rounded-2xl p-5 border border-white/[0.06] bg-zinc-900/40 hover:bg-zinc-900/60 transition-all duration-400 group flex flex-col justify-between h-full relative overflow-hidden"
-          style={{
-            boxShadow: `inset 0 1px 0 0 rgba(255, 255, 255, 0.05)`,
-          }}
+          className="sector-tile group flex flex-col p-5"
+          style={{ "--c": cert.color } as React.CSSProperties}
           initial={{ y: 20 }}
           whileInView={{ y: 0 }}
           viewport={{ once: true }}
-          transition={{
-            delay: i * 0.08,
-            type: "spring",
-            stiffness: 150,
-            damping: 20,
-          }}
-          whileHover={{ y: -3 }}
+          transition={{ delay: i * 0.06, type: "spring", stiffness: 150, damping: 20 }}
         >
-          {/* Subtle colored glow overlay in background on hover */}
-          <div
-            className="absolute -right-16 -top-16 w-32 h-32 rounded-full blur-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500"
-            style={{ backgroundColor: cert.color }}
-          />
-
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <span
-                className="text-3xl w-12 h-12 rounded-xl flex items-center justify-center bg-zinc-950/50 border border-white/[0.04]"
-                style={{
-                  boxShadow: `0 4px 12px rgba(0,0,0,0.2)`,
-                }}
-              >
-                {cert.icon}
-              </span>
-              <span
-                className="text-[10px] font-medium px-2.5 py-0.5 rounded-full border tracking-wide"
-                style={{
-                  color: cert.color,
-                  borderColor: `${cert.color}25`,
-                  background: `${cert.color}08`,
-                }}
-              >
-                Issued {cert.date}
-              </span>
-            </div>
-
-            <h4 className="text-sm font-semibold text-white tracking-tight leading-snug group-hover:text-[var(--accent)] transition-colors mb-1.5">
-              {cert.title}
-            </h4>
-            <p className="text-[11px] font-mono text-[var(--accent-alt)] font-medium uppercase tracking-wider mb-3">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <span className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] uppercase text-zinc-400">
+              <span className="w-1.5 h-1.5" style={{ background: cert.color }} aria-hidden="true" />
               {cert.issuer}
-            </p>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-6">
-              {cert.description}
-            </p>
+            </span>
+            <span className="font-mono text-[10px] tracking-wider text-zinc-600 shrink-0">{cert.date}</span>
           </div>
-
+          <h4 className="text-[15px] font-semibold text-zinc-100 leading-snug">{cert.title}</h4>
+          <p className="text-[12.5px] text-zinc-500 leading-relaxed mt-2 mb-5">{cert.description}</p>
           <a
             href={cert.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full inline-block mt-auto"
             id={`cert-verify-${cert.title.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
+            className="mt-auto inline-flex items-center gap-2 self-start font-mono text-[11px] tracking-[0.15em] uppercase text-zinc-400 hover:text-[var(--accent)] transition-colors"
           >
-            <LiquidButton
-              size="sm"
-              className="w-full py-2.5 text-xs font-semibold rounded-xl bg-zinc-950/60 text-zinc-300 border border-white/[0.06] hover:text-white hover:border-[var(--accent)]/30 hover:shadow-[0_0_12px_rgba(167,139,250,0.15)] transition-all duration-300"
-            >
-              Verify Credential →
-            </LiquidButton>
+            Verify credential <span aria-hidden="true">→</span>
+            <span className="sr-only">: {cert.title} (opens in a new tab)</span>
           </a>
-        </motion.div>
+        </motion.article>
       ))}
     </div>
   );

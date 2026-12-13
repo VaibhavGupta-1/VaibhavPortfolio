@@ -5,6 +5,7 @@ import { motion, MotionConfig } from "framer-motion";
 import BentoGrid from "@/components/sections/BentoGrid";
 import ExperienceTimeline from "@/components/sections/ExperienceTimeline";
 import ProjectsShowcase from "@/components/sections/ProjectsShowcase";
+import SectorPanel from "@/components/ui/SectorPanel";
 import OpenSourceMilestones from "@/components/sections/OpenSourceMilestones";
 import HackathonWins from "@/components/sections/HackathonWins";
 import CertificatesVault from "@/components/sections/CertificatesVault";
@@ -156,129 +157,58 @@ export default function Home() {
           <BentoGrid items={bentoItems} />
         </section>
 
-        {/* Section 2: Standalone About Me Section */}
-        <section id="about" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
-          <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
-              <div>
-                <h2
-                  className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-3"
-                  style={{ fontFamily: "var(--font-outfit)" }}
-                >
-                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                  About Me
-                </h2>
-                <p className="text-xs md:text-sm text-zinc-400 mt-1">
-                  Education telemetry, core philosophy, and GitHub stats sync
-                </p>
-              </div>
-            </div>
-
-            {/* About content panel */}
-            <div className="w-full">
-              <AboutSection />
-            </div>
-          </div>
+        {/* Sector 01: About */}
+        <section id="about" aria-labelledby="about-title" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
+          <SectorPanel sector="01" kicker="Crew dossier" title="About" headingId="about-title"
+            aside="Education, focus and a few numbers, synced live from GitHub.">
+            <AboutSection />
+          </SectorPanel>
         </section>
 
-        {/* Section 3: Standalone Full-Width Experience Timeline */}
-        <section id="experience" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
-          <ExperienceTimeline />
+        {/* Sector 02: Experience */}
+        <section id="experience" aria-labelledby="experience-title" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
+          <SectorPanel sector="02" kicker="Mission history" title="Experience" headingId="experience-title"
+            aside="Click a node in orbit to inspect it, or read the log below.">
+            <ExperienceTimeline />
+          </SectorPanel>
         </section>
 
         {/* Section 4: Projects as a solar system (flagship builds) */}
-        <section id="projects" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
+        <section id="projects" aria-labelledby="projects-title" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
           <ProjectsShowcase />
         </section>
 
-        {/* Section 5: Standalone Open Source Milestones & Hackathons Section */}
-        <section id="achievements" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-            {/* Left side: Open Source Graph & Milestones */}
-            <div className="rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl p-6 md:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+        {/* Sector 04: Achievements */}
+        <section id="achievements" aria-labelledby="achievements-title" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
+          <SectorPanel sector="04" kicker="Commendations" title="Open source & hackathons" headingId="achievements-title"
+            aside="Building in public, and shipping under pressure.">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div>
-                <div className="flex items-center gap-3 mb-4 border-b border-white/[0.06] pb-4">
-                  <div className="w-8 h-8 rounded-lg bg-[var(--accent)]/10 flex items-center justify-center">
-                    <span className="text-lg">🌿</span>
-                  </div>
-                  <div>
-                    <h2
-                      className="text-lg font-bold text-white leading-none"
-                      style={{ fontFamily: "var(--font-outfit)" }}
-                    >
-                      Open Source Core
-                    </h2>
-                    <p className="text-[10px] text-zinc-500 mt-1 uppercase font-mono tracking-wider">
-                      GitHub telemetry & PR mergers
-                    </p>
-                  </div>
-                </div>
-                <div className="w-full">
-                  <OpenSourceMilestones />
-                </div>
+                <p className="sector-subhead">Open source</p>
+                <OpenSourceMilestones />
               </div>
-            </div>
-
-            {/* Right side: Hackathon Wins */}
-            <div className="rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl p-6 md:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden">
-              <div className="w-full">
+              <div>
+                <p className="sector-subhead">Hackathons</p>
                 <HackathonWins />
               </div>
             </div>
-          </div>
+          </SectorPanel>
         </section>
 
-        {/* Section 6: Standalone Skills Dashboard Section */}
-        <section id="skills" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
-          <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-              <div>
-                <p className="hud-label mb-2">Sector 05 · Systems loadout</p>
-                <h2
-                  className="text-2xl md:text-3xl font-bold tracking-tight text-white"
-                  style={{ fontFamily: "var(--font-outfit)" }}
-                >
-                  Technical Capabilities
-                </h2>
-              </div>
-              <p className="text-xs md:text-sm text-zinc-500 md:text-right">
-                Installed modules. No percentages, just shipped work.
-              </p>
-            </div>
-
-            {/* Interactive Skills Dashboard */}
-            <div className="w-full">
-              <SkillsDashboard />
-            </div>
-          </div>
+        {/* Sector 05: Skills */}
+        <section id="skills" aria-labelledby="skills-title" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
+          <SectorPanel sector="05" kicker="Systems loadout" title="Technical Capabilities" headingId="skills-title"
+            aside="Installed modules. No percentages, just shipped work.">
+            <SkillsDashboard />
+          </SectorPanel>
         </section>
 
-        {/* Section 7: Standalone Horizontal Certificates Section Card */}
-        <section id="certificates" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
-          <div className="relative w-full rounded-3xl border border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl overflow-hidden p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
-              <div>
-                <h2
-                  className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-3"
-                  style={{ fontFamily: "var(--font-outfit)" }}
-                >
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
-                  Technical Certifications
-                </h2>
-                <p className="text-xs md:text-sm text-zinc-400 mt-1">
-                  Verified credentials and industry training from AWS, IBM, Coursera/Meta, and IITs
-                </p>
-              </div>
-            </div>
-
-            {/* Certificates grid */}
-            <div className="w-full">
-              <CertificatesVault />
-            </div>
-          </div>
+        {/* Sector 06: Certificates */}
+        <section id="certificates" aria-labelledby="certificates-title" className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-8">
+          <SectorPanel sector="06" kicker="Clearances" title="Certifications" headingId="certificates-title"
+            aside="Verified training from AWS, IBM, Meta and the IITs.">
+            <CertificatesVault />
+          </SectorPanel>
         </section>
 
         {/* Section 8: Standalone Contact Section at the Very End */}

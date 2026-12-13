@@ -1,4 +1,4 @@
-import { REPO_METADATA, GITHUB_USERNAME } from "@/lib/github";
+import { REPO_METADATA, GITHUB_USERNAME } from "@/lib/repoData";
 
 /*
  * The flagship projects shown as planets. Text comes from REPO_METADATA

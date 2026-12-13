@@ -53,6 +53,8 @@ export default function ContactSection() {
               <div className="flex flex-wrap items-center gap-4">
                 <a
                   href={RESUME_URL}
+                  data-umami-event="resume-open"
+                  data-umami-event-from="contact"
                   target="_blank"
                   rel="noopener noreferrer"
                   id="contact-resume"
