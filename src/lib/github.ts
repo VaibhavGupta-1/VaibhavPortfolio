@@ -174,6 +174,17 @@ export interface GitHubStats {
   languages: string[];
 }
 
+/** Totals across the portfolio repos (shared, cached request). */
+export async function loadGitHubStats(): Promise<GitHubStats> {
+  const repos = (await fetchGitHubRepos()).filter(isPortfolioRepo);
+  return {
+    totalRepos: repos.length,
+    totalStars: repos.reduce((sum, r) => sum + r.stargazers_count, 0),
+    totalForks: repos.reduce((sum, r) => sum + r.forks_count, 0),
+    languages: [...new Set(repos.map((r) => r.language).filter(Boolean))] as string[],
+  };
+}
+
 export function useGitHubStats() {
   const [stats, setStats] = useState<GitHubStats | null>(null);
 
@@ -182,21 +193,8 @@ export function useGitHubStats() {
 
     async function load() {
       try {
-        const repos = await fetchGitHubRepos();
-        if (cancelled) return;
-
-        const filtered = repos.filter(isPortfolioRepo);
-
-        const totalStars = filtered.reduce((sum, r) => sum + r.stargazers_count, 0);
-        const totalForks = filtered.reduce((sum, r) => sum + r.forks_count, 0);
-        const langs = new Set(filtered.map((r) => r.language).filter(Boolean));
-
-        setStats({
-          totalRepos: filtered.length,
-          totalStars,
-          totalForks,
-          languages: [...langs] as string[],
-        });
+        const s = await loadGitHubStats();
+        if (!cancelled) setStats(s);
       } catch {
         // keep null on error
       }

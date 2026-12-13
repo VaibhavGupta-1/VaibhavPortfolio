@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 const hackathons = [
   {
     event: "Make4Lucknow National Hackathon",
+    organizer: "Organised by Kalam Pragati",
     project: "Maatritva — Maternal Health App",
     award: "Top 5 / 740+ teams",
     date: "2025",
@@ -47,6 +48,9 @@ export default function HackathonWins() {
             <span className="font-mono text-[10px] tracking-wider text-zinc-600">{h.date}</span>
           </div>
           <h4 className="text-[15px] font-semibold text-zinc-100">{h.event}</h4>
+          {"organizer" in h && h.organizer && (
+            <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-zinc-500 mt-1">{h.organizer}</p>
+          )}
           <p className="text-[13px] text-zinc-300 mt-0.5">{h.project}</p>
           <p className="text-[12.5px] text-zinc-500 mt-2 leading-relaxed">{h.description}</p>
           <ul className="flex flex-wrap gap-1.5 mt-3">

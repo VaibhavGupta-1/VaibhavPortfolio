@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { LiquidButton } from "../ui/liquid-glass-button";
-import { RESUME_URL } from "@/lib/links";
+import { RESUME_URL, INSTAGRAM_URL } from "@/lib/links";
 
 export default function ContactSection() {
   return (
@@ -66,7 +66,7 @@ export default function ContactSection() {
                   Download résumé
                 </a>
                 <a
-                  href="https://www.instagram.com/vaibhav_gupta777/"
+                  href={INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-10 h-10 rounded-xl bg-zinc-900/50 border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-[var(--accent)] hover:border-[var(--accent)]/30 hover:shadow-[0_0_12px_rgba(167,139,250,0.15)] transition-all duration-300"

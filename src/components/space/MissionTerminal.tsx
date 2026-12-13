@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { track } from "@/lib/analytics";
 import { motion, AnimatePresence } from "framer-motion";
 import { FEATURED } from "@/components/projects/featured";
-import { RESUME_URL, GITHUB_URL, LINKEDIN_URL } from "@/lib/links";
+import { RESUME_URL, GITHUB_URL, LINKEDIN_URL, INSTAGRAM_URL } from "@/lib/links";
+import { loadGitHubStats } from "@/lib/github";
 import { warpTo, launchRocket, alienTakeover } from "@/lib/spaceEvents";
 
 /*
@@ -33,6 +34,10 @@ const HELP: [string, string][] = [
   ["missions", "flagship projects"],
   ["open <project>", "open a project's source"],
   ["stack", "the loadout, in one breath"],
+  ["stats", "live numbers from GitHub"],
+  ["neofetch", "system info, the classic way"],
+  ["contact", "comms channels"],
+  ["ping <target>", "check the signal (ping moon)"],
   ["resume · github · linkedin", "open in a new tab"],
   ["launch", "launch a rocket"],
   ["warp", "hyperspace jump to projects"],
@@ -44,7 +49,21 @@ const HELP: [string, string][] = [
 const COMMANDS = [
   "help", "whoami", "ls", "cd", "missions", "open", "stack", "resume", "github", "linkedin",
   "launch", "warp", "takeover", "hire", "sudo", "clear", "exit", "echo", "date",
+  "stats", "neofetch", "contact", "ping",
 ];
+
+/* One-way light time from Earth, for `ping`. */
+const PING_TARGETS: Record<string, [string, number]> = {
+  earth: ["earth", 0.02],
+  moon: ["the moon", 1282],
+  mars: ["mars (average)", 750_000],
+  sun: ["the sun", 499_000],
+  jupiter: ["jupiter (average)", 2_600_000],
+  voyager: ["voyager 1", 85_000_000],
+};
+
+const fmtLag = (ms: number) =>
+  ms < 1000 ? `${ms} ms` : ms < 3_600_000 ? `${(ms / 60_000).toFixed(1)} min` : `${(ms / 3_600_000).toFixed(1)} h`;
 
 const BOOT: Line[] = [
   { kind: "sys", body: "VG-01 mission terminal · link established" },
@@ -52,6 +71,13 @@ const BOOT: Line[] = [
 ];
 
 const accent = (s: string) => <span className="text-[var(--accent)]">{s}</span>;
+/** A label column followed by its value, aligned across lines. */
+const kv = (k: string, v: ReactNode) => (
+  <span>
+    <span className="inline-block w-24 text-zinc-500">{k}</span>
+    {v}
+  </span>
+);
 
 export default function MissionTerminal() {
   const [open, setOpen] = useState(false);
@@ -220,6 +246,71 @@ export default function MissionTerminal() {
         say("web      next.js · react · typescript · tailwind · three.js");
         say("cloud    firebase · supabase · github actions");
         break;
+      case "stats":
+        say("querying github…", "sys");
+        loadGitHubStats()
+          .then((s) =>
+            setLines((l) => [
+              ...l,
+              { kind: "out", body: kv("repos", accent(String(s.totalRepos))) },
+              { kind: "out", body: kv("stars", accent(String(s.totalStars))) },
+              { kind: "out", body: kv("forks", accent(String(s.totalForks))) },
+              { kind: "out", body: kv("languages", <span className="text-zinc-300">{s.languages.slice(0, 6).join(" · ").toLowerCase() || "—"}</span>) },
+            ]),
+          )
+          .catch(() => setLines((l) => [...l, { kind: "err", body: "github didn't answer. Try again in a minute." }]));
+        break;
+      case "neofetch": {
+        const years = new Date().getFullYear() - 2023;
+        const rows: [string, string][] = [
+          ["os", "Android · Kotlin"],
+          ["host", "JKW Innovatics"],
+          ["kernel", "Jetpack Compose"],
+          ["uptime", `${years}+ years of shipping`],
+          ["shell", "kotlin-coroutines"],
+          ["ai", "gemini · groq"],
+          ["missions", `${FEATURED.length} flagship · 3 internships`],
+        ];
+        say(
+          <span className="flex gap-6 items-start">
+            <pre aria-hidden="true" className="hidden sm:block text-[var(--accent)] leading-[1.15] text-[11px]">{`     _______
+  .-'       '-.
+=(=====VG======)=
+  '-._______.-'
+     orbit 01`}</pre>
+            <span className="flex flex-col">
+              <span>{accent("vaibhav")}@{accent("vg-01")}</span>
+              <span className="text-zinc-600">-------------</span>
+              {rows.map(([k, v]) => (
+                <span key={k}>
+                  <span className="text-[var(--accent)] inline-block w-20">{k}</span>
+                  <span className="text-zinc-300">{v}</span>
+                </span>
+              ))}
+            </span>
+          </span>,
+        );
+        break;
+      }
+      case "contact":
+        say("comms channels:", "sys");
+        say(kv("linkedin", <a className="underline decoration-zinc-600 hover:text-[var(--accent)]" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">vaibhav-gupta</a>));
+        say(kv("github", <a className="underline decoration-zinc-600 hover:text-[var(--accent)]" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">VaibhavGupta-1</a>));
+        say(kv("instagram", <a className="underline decoration-zinc-600 hover:text-[var(--accent)]" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">vaibhav_gupta777</a>));
+        say(<span className="text-zinc-600">or type hire to jump to the contact section</span>);
+        break;
+      case "ping": {
+        const t = PING_TARGETS[arg || "earth"];
+        if (!t) {
+          say(`ping: unknown host ${arg}. Try ${Object.keys(PING_TARGETS).join(", ")}.`, "err");
+          break;
+        }
+        const [name, oneWay] = t;
+        say(`PING ${name}: 56 data bytes`, "sys");
+        say(`64 bytes from ${name}: time=${fmtLag(oneWay * 2)}`);
+        if (arg === "voyager") say(<span className="text-zinc-600">reply may take a while. it&apos;s been travelling since 1977.</span>);
+        break;
+      }
       case "resume":
         say("opening résumé…", "sys");
         window.open(RESUME_URL, "_blank", "noopener,noreferrer");

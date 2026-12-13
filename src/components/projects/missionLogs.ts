@@ -27,7 +27,7 @@ export const MISSION_LOGS: MissionLog[] = [
     kicker: "Android · Health",
     role: "Team lead, 4-member hackathon team",
     brief:
-      "A maternal care app that stays with expecting mothers through pregnancy: tracking weeks and milestones, logging how they feel, answering questions and finding care nearby. Built at a national hackathon, where it finished in the top 5 of more than 740 teams.",
+      "A maternal care app that stays with expecting mothers through pregnancy: tracking weeks and milestones, logging how they feel, answering questions and finding care nearby. Built at Make4Lucknow, a national hackathon organised by Kalam Pragati, where it finished in the top 5 of more than 740 teams.",
     approach: [
       "Pregnancy tracker for weeks, trimester progress and key milestones.",
       "Daily symptom and mood logger to surface health patterns over time.",
@@ -48,7 +48,7 @@ export const MISSION_LOGS: MissionLog[] = [
       { layer: "Services", parts: "Firebase Auth · Firestore · Cloud Messaging · Google Maps" },
     ],
     outcome: [
-      "Top 5 of 740+ teams at the national hackathon.",
+      "Top 5 of 740+ teams at Make4Lucknow (organised by Kalam Pragati).",
       "Tracker and logs stay available offline through the Room cache.",
     ],
     stack: ["Kotlin", "Jetpack Compose", "MVVM", "Hilt", "Room", "Firebase Auth", "Firestore", "Cloud Messaging", "Google Maps", "Coroutines & Flow"],
