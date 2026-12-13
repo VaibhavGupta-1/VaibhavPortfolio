@@ -63,7 +63,7 @@ const PING_TARGETS: Record<string, [string, number]> = {
 };
 
 const fmtLag = (ms: number) =>
-  ms < 1000 ? `${ms} ms` : ms < 3_600_000 ? `${(ms / 60_000).toFixed(1)} min` : `${(ms / 3_600_000).toFixed(1)} h`;
+  ms < 1000 ? `${ms} ms` : ms < 60_000 ? `${(ms / 1000).toFixed(2)} s` : ms < 3_600_000 ? `${(ms / 60_000).toFixed(1)} min` : `${(ms / 3_600_000).toFixed(1)} h`;
 
 const BOOT: Line[] = [
   { kind: "sys", body: "VG-01 mission terminal · link established" },
