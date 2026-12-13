@@ -232,41 +232,96 @@ export function RadialOrbitalTimeline({
 
   if (!mounted) {
     return (
-      <div ref={wrapperRef} className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 w-full min-h-[460px] p-4 lg:p-8">
-        <div className="relative flex items-center justify-center scale-[0.85] sm:scale-95 md:scale-100 transition-all duration-300 w-[320px] h-[320px]" />
-        <Card className="flex-1 w-full max-w-[480px] min-h-[380px] border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl" />
+      <div ref={wrapperRef} className="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-10 w-full">
+        <div className="mx-auto w-[300px] h-[300px] sm:w-[420px] sm:h-[420px]" />
+        <Card className="w-full min-h-[380px] border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl" />
       </div>
     );
   }
 
   return (
-    <div ref={wrapperRef} className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 w-full min-h-[460px] p-4 lg:p-8">
-      {/* LEFT: Orbital Control Center */}
+    <div ref={wrapperRef} className="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-10 w-full">
+      {/* LEFT: orbital stage, centred in its column. 420px logical size,
+          scaled down on phones (the wrapper reserves the scaled size). */}
+      <div className="relative mx-auto w-[300px] h-[300px] sm:w-[420px] sm:h-[420px]">
       <div
         ref={containerRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative flex items-center justify-center select-none scale-[0.85] sm:scale-95 md:scale-100 transition-all duration-300 touch-none cursor-grab active:cursor-grabbing"
+        className="absolute left-1/2 top-1/2 w-[420px] h-[420px] -translate-x-1/2 -translate-y-1/2 scale-[0.714] sm:scale-100 select-none touch-none cursor-grab active:cursor-grabbing"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        {/* Holographic Radar Rings (Static BG) */}
-        <div className="absolute w-[360px] h-[360px] rounded-full border border-white/[0.02] flex items-center justify-center pointer-events-none">
-          <div className="w-[300px] h-[300px] rounded-full border border-white/[0.04] flex items-center justify-center">
-            <div className="w-[240px] h-[240px] rounded-full border border-dashed border-white/[0.06] flex items-center justify-center animate-[spin_100s_linear_infinite]" />
-          </div>
+        {/* Bezel: degree ticks and bearings */}
+        <svg aria-hidden="true" viewBox="0 0 420 420" className="absolute inset-0 w-full h-full pointer-events-none">
+          <circle cx="210" cy="210" r="200" fill="none" stroke="rgba(255,255,255,0.05)" />
+          <circle cx="210" cy="210" r="170" fill="none" stroke="rgba(255,255,255,0.04)" />
+          {Array.from({ length: 72 }, (_, k) => {
+            const a = (k * 5 * Math.PI) / 180;
+            const major = k % 6 === 0;
+            const r1 = major ? 186 : 192;
+            return (
+              <line
+                key={k}
+                x1={210 + r1 * Math.sin(a)}
+                y1={210 - r1 * Math.cos(a)}
+                x2={210 + 200 * Math.sin(a)}
+                y2={210 - 200 * Math.cos(a)}
+                stroke={major ? "rgba(61,220,132,0.45)" : "rgba(255,255,255,0.12)"}
+                strokeWidth={major ? 1.2 : 0.8}
+              />
+            );
+          })}
+          {[["090", 90], ["180", 180], ["270", 270]].map(([t, deg]) => {
+            const a = ((deg as number) * Math.PI) / 180;
+            return (
+              <text
+                key={t}
+                x={210 + 176 * Math.sin(a)}
+                y={210 - 176 * Math.cos(a) + 3}
+                textAnchor="middle"
+                fontSize="8"
+                letterSpacing="1.5"
+                fill="rgba(161,161,170,0.45)"
+                style={{ fontFamily: "var(--font-mono)" }}
+              >
+                {t}
+              </text>
+            );
+          })}
+        </svg>
+
+        {/* Radar sweep */}
+        <div aria-hidden="true" className="orbit-sweep absolute inset-0 m-auto w-[340px] h-[340px] rounded-full pointer-events-none" />
+
+        {/* Faint rings and glow */}
+        <div aria-hidden="true" className="absolute inset-0 m-auto w-[280px] h-[280px] rounded-full border border-white/[0.04] pointer-events-none" />
+        <div aria-hidden="true" className="absolute inset-0 m-auto w-[240px] h-[240px] rounded-full bg-radial from-[var(--accent)]/5 to-transparent pointer-events-none animate-pulse-glow" />
+
+        {/* A small satellite on a wide orbit */}
+        <div aria-hidden="true" className="orbit-sat absolute inset-0 m-auto w-[340px] h-[340px] rounded-full pointer-events-none">
+          <span className="absolute left-1/2 -top-[3px] -ml-[3px] w-[6px] h-[6px] bg-zinc-300 shadow-[0_0_8px_rgba(255,255,255,0.6)]" />
         </div>
 
-        {/* Pulse sweeping effect */}
-        <div className="absolute w-[240px] h-[240px] rounded-full bg-radial from-[var(--accent)]/5 to-transparent pointer-events-none animate-pulse-glow" />
+        {/* Target lock: the selected node docks here (top of the orbit) */}
+        <svg aria-hidden="true" viewBox="0 0 64 64" className="absolute left-1/2 top-[58px] -ml-8 w-16 h-16 pointer-events-none z-[25]">
+          <path d="M2 14V2h12M50 2h12v12M62 50v12H50M14 62H2V50" fill="none" stroke="var(--accent)" strokeOpacity={isAutoRotating ? 0.3 : 0.85} strokeWidth="1.5" />
+        </svg>
+        <span
+          aria-hidden="true"
+          className="absolute left-1/2 top-[40px] -translate-x-1/2 text-[8px] tracking-[0.3em] uppercase pointer-events-none"
+          style={{ fontFamily: "var(--font-mono)", color: isAutoRotating ? "rgba(161,161,170,0.5)" : "var(--accent)" }}
+        >
+          {isAutoRotating ? "Scan" : "Lock"}
+        </span>
 
         {/* ROTATING CANVAS CONTAINER */}
         <motion.div
           animate={{ rotate: orbitRotation }}
           transition={{ type: "spring", stiffness: 60, damping: 18 }}
-          className="relative w-[320px] h-[320px] rounded-full flex items-center justify-center"
+          className="absolute inset-0 m-auto w-[320px] h-[320px] rounded-full"
         >
           {/* SVG Connection Lines */}
           <svg
@@ -389,28 +444,29 @@ export function RadialOrbitalTimeline({
           })}
         </motion.div>
 
-        {/* STATIC CENTRAL CORE (Holographic Center) */}
-        <div className="absolute w-[90px] h-[90px] rounded-full border border-white/[0.08] bg-zinc-950/90 backdrop-blur-md flex flex-col items-center justify-center z-30 shadow-2xl">
-          {/* Spinning Radar sweep */}
-          <div className="absolute inset-[1px] rounded-full border border-white/[0.02] bg-radial from-transparent via-purple-500/5 to-transparent pointer-events-none animate-[spin_8s_linear_infinite]" />
-
-          {/* Central text */}
-          <span
-            className="text-[9px] font-bold tracking-widest text-zinc-500 uppercase text-center leading-3"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            FLIGHT
-            <br />
-            <span className="text-[var(--accent)] font-extrabold">CORE</span>
+        {/* Core */}
+        <div aria-hidden="true" className="orbit-arc absolute inset-0 m-auto w-[118px] h-[118px] rounded-full pointer-events-none" />
+        <div className="absolute inset-0 m-auto w-[92px] h-[92px] rounded-full border border-white/[0.08] bg-zinc-950/90 backdrop-blur-md flex flex-col items-center justify-center z-30 shadow-2xl pointer-events-none">
+          <span className="text-xl font-bold tracking-tight text-white leading-none" style={{ fontFamily: "var(--font-outfit)" }}>
+            VG
           </span>
-          <span className="text-[8px] font-semibold text-zinc-600 mt-1 uppercase">
-            v1.4.0
+          <span className="text-[7px] tracking-[0.3em] uppercase text-[var(--accent)] mt-1.5" style={{ fontFamily: "var(--font-mono)" }}>
+            Core · 01
           </span>
         </div>
+
+        {/* HUD readouts in the stage corners */}
+        <div aria-hidden="true" className="hidden sm:block pointer-events-none text-[8.5px] tracking-[0.2em] uppercase text-zinc-600" style={{ fontFamily: "var(--font-mono)" }}>
+          <span className="absolute left-0 top-0">Orbit<br /><span className="text-zinc-400">{String(totalNodes).padStart(2, "0")} nodes</span></span>
+          <span className="absolute right-0 top-0 text-right">Mode<br /><span className="text-zinc-400">{isAutoRotating ? "Auto scan" : "Manual"}</span></span>
+          <span className="absolute left-0 bottom-0">Span<br /><span className="text-zinc-400">2025 → now</span></span>
+          <span className="absolute right-0 bottom-0 text-right">Locked<br /><span className="text-[var(--accent)]">{activeNode.title}</span></span>
+        </div>
+      </div>
       </div>
 
       {/* RIGHT: Cinematic Dynamic Command Specs Panel */}
-      <Card className="flex-1 w-full max-w-[480px] min-h-[380px] flex flex-col border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl relative overflow-hidden">
+      <Card className="w-full min-h-[380px] flex flex-col border-white/[0.06] bg-zinc-950/20 backdrop-blur-xl relative overflow-hidden">
         {/* Terminal Scanline/Overlay */}
         <div className="absolute inset-0 bg-linear-to-b from-transparent via-zinc-950/[0.02] to-transparent pointer-events-none" />
 

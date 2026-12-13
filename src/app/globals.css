@@ -777,3 +777,26 @@ section[id] {
 @media (prefers-reduced-motion: reduce) {
   .lost-sat, .lost-blink { animation: none; }
 }
+
+/* ── Experience orbit instruments ──────────────────────────── */
+.orbit-sweep {
+  background: conic-gradient(from 0deg, transparent 0deg 290deg, rgba(61, 220, 132, 0.02) 320deg, rgba(61, 220, 132, 0.14) 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 46px, #000 60px);
+  mask: radial-gradient(circle, transparent 46px, #000 60px);
+  animation: orbit-spin 7s linear infinite;
+}
+
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+
+.orbit-sat { animation: orbit-spin 38s linear infinite reverse; }
+
+.orbit-arc {
+  border: 1px dashed rgba(61, 220, 132, 0.35);
+  border-top-color: transparent;
+  border-left-color: transparent;
+  animation: orbit-spin 16s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-sweep, .orbit-sat, .orbit-arc { animation: none; }
+}
