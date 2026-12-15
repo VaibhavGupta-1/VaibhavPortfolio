@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useInView, useReducedMotion, useMotionValue, useTransform, animate } from "framer-motion";
 import { Badge } from "./badge";
 import { LiquidButton } from "./liquid-glass-button";
 import { Card } from "./card";
@@ -66,7 +66,12 @@ export function RadialOrbitalTimeline({
   ownerName = "Vaibhav Gupta",
 }: RadialOrbitalTimelineProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [orbitRotation, setOrbitRotation] = useState(270); // Starts with the first node (the latest experience) at the top
+  // Orbit angle in degrees. A motion value, not state: the slow auto-spin
+  // moves it without re-rendering the component. Starts with
+  // the first node (the latest experience) at the top. Never wrapped, so
+  // springs always take the short way round.
+  const rotation = useMotionValue(270);
+  const counterRotation = useTransform(rotation, (r) => -r);
   const [isAutoRotating, setIsAutoRotating] = useState(true);
   const autoRotateTimer = useRef<NodeJS.Timeout | null>(null);
 
@@ -79,8 +84,8 @@ export function RadialOrbitalTimeline({
 
   const mounted = useMounted();
 
-  // Auto-rotation re-renders this component 20x a second, so only run it
-  // while the timeline is on screen, and never for reduced-motion users.
+  // Auto-rotation only runs while the timeline is on screen, and never for
+  // reduced-motion users.
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inView = useInView(wrapperRef);
   const reducedMotion = useReducedMotion();
@@ -102,6 +107,16 @@ export function RadialOrbitalTimeline({
 
   const activeNode = nodes[selectedIndex];
 
+  // Spring the orbit to an angle (same spring the old animate prop used);
+  // reduced motion jumps straight there.
+  const turnTo = useCallback(
+    (angle: number) => {
+      if (reducedMotion) rotation.set(angle);
+      else animate(rotation, angle, { type: "spring", stiffness: 60, damping: 18 });
+    },
+    [reducedMotion, rotation]
+  );
+
   // Rotate to specific node index
   const selectNode = useCallback(
     (index: number) => {
@@ -111,11 +126,9 @@ export function RadialOrbitalTimeline({
       // turns so it is the one closest to the current rotation. The rotation
       // value is never wrapped, so this keeps the spring on the short path.
       const baseAngle = 270 - index * (360 / totalNodes);
-      setOrbitRotation(
-        (current) => baseAngle + Math.round((current - baseAngle) / 360) * 360
-      );
+      turnTo(baseAngle + Math.round((rotation.get() - baseAngle) / 360) * 360);
     },
-    [totalNodes]
+    [totalNodes, rotation, turnTo]
   );
 
   const handlePrev = () => {
@@ -146,7 +159,8 @@ export function RadialOrbitalTimeline({
     pointerDown.current = true;
     dragStartPoint.current = { x: e.clientX, y: e.clientY };
     lastPointerAngle.current = pointerAngle(e);
-    dragRotation.current = orbitRotation;
+    rotation.stop();
+    dragRotation.current = rotation.get();
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -166,7 +180,7 @@ export function RadialOrbitalTimeline({
     const step = ((angle - lastPointerAngle.current + 540) % 360) - 180;
     lastPointerAngle.current = angle;
     dragRotation.current += step;
-    setOrbitRotation(dragRotation.current);
+    turnTo(dragRotation.current);
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -182,7 +196,7 @@ export function RadialOrbitalTimeline({
     let minDiff = Infinity;
 
     for (let i = 0; i < totalNodes; i++) {
-      const nodeGlobalAngle = (orbitRotation + i * (360 / totalNodes)) % 360;
+      const nodeGlobalAngle = (dragRotation.current + i * (360 / totalNodes)) % 360;
       const normalizedAngle = (nodeGlobalAngle + 360) % 360;
       const diff = Math.min(
         Math.abs(normalizedAngle - 270),
@@ -202,14 +216,21 @@ export function RadialOrbitalTimeline({
   useEffect(() => {
     if (!shouldAutoRotate) return;
 
-    const interval = setInterval(() => {
-      // Not wrapped with % 360: going 359.9° → 0° made the spring animate a
-      // full backwards turn. Snap/select logic normalises the angle itself.
-      setOrbitRotation((prev) => prev + 0.15);
-    }, 50);
-
-    return () => clearInterval(interval);
-  }, [shouldAutoRotate]);
+    // 3° a second, written straight to the motion value. Steps every 50 ms
+    // are under half a pixel at the rim, so updating on every frame would
+    // only cost more compositing work for the same look.
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (!last) last = now;
+      if (now - last < 50) return;
+      rotation.set(rotation.get() + Math.min(now - last, 100) * 0.003);
+      last = now;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [shouldAutoRotate, rotation]);
 
   // Pause auto-rotation when hover, resume with delay on mouse leave
   const handleMouseEnter = () => {
@@ -319,8 +340,7 @@ export function RadialOrbitalTimeline({
 
         {/* ROTATING CANVAS CONTAINER */}
         <motion.div
-          animate={{ rotate: orbitRotation }}
-          transition={{ type: "spring", stiffness: 60, damping: 18 }}
+          style={{ rotate: rotation }}
           className="absolute inset-0 m-auto w-[320px] h-[320px] rounded-full"
         >
           {/* SVG Connection Lines */}
@@ -404,8 +424,7 @@ export function RadialOrbitalTimeline({
               >
                 {/* Counter-rotating container to keep text/icon upright */}
                 <motion.div
-                  animate={{ rotate: -orbitRotation }}
-                  transition={{ type: "spring", stiffness: 60, damping: 18 }}
+                  style={{ rotate: counterRotation }}
                   className="flex items-center justify-center relative w-full h-full"
                 >
                   {/* Category Icons */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { FEATURED } from "@/components/projects/featured";
@@ -10,6 +10,7 @@ import { missionByRepo } from "@/components/projects/missionLogs";
 import { screensFor } from "@/components/projects/screens";
 import { ScreensPeek } from "@/components/projects/ScreenGallery";
 import { Corners } from "@/components/ui/SectorPanel";
+import { useDeferredMount } from "@/lib/use-deferred-mount";
 
 /*
  * Projects as a solar system: four flagship builds, each its own planet.
@@ -17,13 +18,15 @@ import { Corners } from "@/components/ui/SectorPanel";
  * dossier are the real, accessible controls and content.
  */
 
+const Spinner = () => (
+  <div className="absolute inset-0 flex items-center justify-center">
+    <div className="w-10 h-10 rounded-full border-2 border-transparent border-t-[var(--accent)] animate-spin" />
+  </div>
+);
+
 const ProjectSystem = dynamic(() => import("@/components/projects/ProjectSystem"), {
   ssr: false,
-  loading: () => (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <div className="w-10 h-10 rounded-full border-2 border-transparent border-t-[var(--accent)] animate-spin" />
-    </div>
-  ),
+  loading: Spinner,
 });
 
 
@@ -35,6 +38,10 @@ const GitHubIcon = () => (
 
 export default function ProjectsShowcase() {
   const [selected, setSelected] = useState(0);
+  // The 3D system (and its WebGL context) is created only when the section
+  // is within a screen of the viewport, not while the page is loading.
+  const systemRef = useRef<HTMLDivElement>(null);
+  const showSystem = useDeferredMount(systemRef, { rootMargin: "100% 0px" });
   const { repos } = useGitHubRepos();
   const project = FEATURED[selected];
   const live = repos.find((r) => r.name === project.repo);
@@ -68,8 +75,8 @@ export default function ProjectsShowcase() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-0">
         {/* The system */}
-        <div className="relative h-[380px] sm:h-[460px] lg:h-[560px]">
-          <ProjectSystem projects={FEATURED} selected={selected} onSelect={setSelected} />
+        <div ref={systemRef} className="relative h-[380px] sm:h-[460px] lg:h-[560px]">
+          {showSystem ? <ProjectSystem projects={FEATURED} selected={selected} onSelect={setSelected} /> : <Spinner />}
           {/* Corner telemetry */}
           <div aria-hidden="true" className="absolute left-6 bottom-5 hud-label pointer-events-none">
             {FEATURED.length} worlds · 1 star · orbit live

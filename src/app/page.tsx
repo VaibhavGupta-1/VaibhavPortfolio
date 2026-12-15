@@ -26,17 +26,34 @@ import MissionTerminal from "@/components/space/MissionTerminal";
 import { openTerminal } from "@/lib/spaceEvents";
 import NameFinale from "@/components/space/NameFinale";
 import { GlassFilter } from "@/components/ui/liquid-glass-button";
-import { useState, useCallback } from "react";
+import OffscreenPause from "@/components/utils/OffscreenPause";
+import { useDeferredMount } from "@/lib/use-deferred-mount";
+import { useState, useCallback, useRef } from "react";
 
 /* ── Lazy-load heavy 3D canvas ────────────────────────────── */
+const Spinner = () => (
+  <div className="absolute inset-0 flex items-center justify-center">
+    <div className="w-10 h-10 rounded-full border-2 border-transparent border-t-[var(--accent)] animate-spin" />
+  </div>
+);
+
 const HeroCanvas = dynamic(() => import("@/components/canvas/HeroCanvas"), {
   ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex items-center justify-center">
-      <div className="w-10 h-10 rounded-full border-2 border-transparent border-t-[var(--accent)] animate-spin" />
-    </div>
-  ),
+  loading: Spinner,
 });
+
+// The phone sits right below the full-screen intro, so it is fetched on the
+// first scroll, or once the browser is idle shortly after load, instead of
+// competing with the intro's first paint and the first taps.
+function HeroCanvasSlot() {
+  const ref = useRef<HTMLDivElement>(null);
+  const ready = useDeferredMount(ref, { onScroll: true, idleAfterLoad: 2500 });
+  return (
+    <div ref={ref} className="relative w-full h-full min-h-[500px]">
+      {ready ? <HeroCanvas /> : <Spinner />}
+    </div>
+  );
+}
 
 /* ── Hero Text ────────────────────────────────────────────── */
 function HeroText() {
@@ -125,7 +142,7 @@ export default function Home() {
     },
     {
       id: "hero-canvas",
-      content: <HeroCanvas />,
+      content: <HeroCanvasSlot />,
       className: "col-span-1 md:col-span-2 min-h-[400px]",
       glareColor: "163,230,53",
       disableHoverScale: true,
@@ -144,6 +161,7 @@ export default function Home() {
       <AlienSignal />
       <WarpJump />
       <MissionTerminal />
+      <OffscreenPause />
 
       <HeroShaderIntro />
 

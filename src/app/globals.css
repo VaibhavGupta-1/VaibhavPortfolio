@@ -137,19 +137,6 @@ body {
   }
 }
 
-/* ── Noise Texture Overlay ────────────────────────────────── */
-.noise-overlay::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.015;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 128px 128px;
-}
-
 /* ── RadialOrbitalTimeline Custom Animations ───────────────── */
 @keyframes orbital-dash {
   0% {
@@ -768,4 +755,10 @@ section[id] {
 /* No page scrolling behind an open lightbox */
 html:has(.screen-lightbox[open]) {
   overflow: hidden;
+}
+
+/* ── Off-screen sections pause their CSS animations (components/utils/OffscreenPause.tsx) ── */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused !important;
 }

@@ -291,7 +291,7 @@ export default function SpaceBackground() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 w-screen h-screen z-0 pointer-events-none"
+      className="fixed inset-0 w-full h-full z-0 pointer-events-none"
     />
   );
 }

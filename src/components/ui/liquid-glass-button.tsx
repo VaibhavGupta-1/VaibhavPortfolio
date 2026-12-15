@@ -124,7 +124,8 @@ function LiquidButton({
         <div className="pointer-events-none z-10 ">
           {children}
         </div>
-        <GlassFilter />
+        {/* The #container-glass filter itself is rendered once per page
+            (<GlassFilter /> in app/page.tsx), not once per button. */}
       </Comp>
     </>
   )

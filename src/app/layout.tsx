@@ -89,7 +89,7 @@ export default function RootLayout({
       className={`h-full antialiased ${display.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
-      <body className="noise-overlay min-h-full flex flex-col relative z-[1]">
+      <body className="min-h-full flex flex-col relative z-[1]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_LD).replace(/</g, "\\u003c") }}

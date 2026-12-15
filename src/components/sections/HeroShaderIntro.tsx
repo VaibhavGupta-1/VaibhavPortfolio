@@ -77,14 +77,15 @@ export default function HeroShaderIntro() {
           </span>
         </motion.div>
 
-        {/* Name */}
-        <motion.h1
-          {...slideUp(0.15)}
+        {/* Name. Deliberately not animated: gradient-filled text that starts
+            off shifted only counts as painted (LCP) once its slide ends, which
+            made Chrome report the page's main content about 2 s late. */}
+        <h1
           className="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tighter text-metallic-gradient leading-none mb-5"
           style={{ fontFamily: "var(--font-outfit)" }}
         >
           Vaibhav Gupta
-        </motion.h1>
+        </h1>
 
         {/* Role */}
         <motion.p
