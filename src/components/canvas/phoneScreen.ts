@@ -55,7 +55,7 @@ const BUILD_TASKS = [
 const CARDS = [
   { name: "RelayX", meta: "transfer · 12.4 MB/s", color: MINT },
   { name: "Maatritva", meta: "top 5 · 740 teams", color: "#f472b6" },
-  { name: "Nutrimind", meta: "gemini · online", color: "#38bdf8" },
+  { name: "Nutrimind", meta: "web · next.js", color: "#38bdf8" },
 ];
 
 const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);

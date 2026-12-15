@@ -108,12 +108,12 @@ export const REPO_METADATA: Record<string, RepoMetadata> = {
   },
   "Nutrimind-AI": {
     icon: "\u{1F9E0}",
-    tagline: "Meal photo to nutrition breakdown with Gemini vision",
+    tagline: "Meal-photo nutrition tracker with a daily health dashboard",
     description:
-      "Next.js and TypeScript platform that turns a photo of a meal into items, portions, calories and macros with Gemini 2.0 Flash vision, tracks daily intake and history in Firestore, falls back to a heuristic engine during AI outages, and runs on Google Cloud Run.",
-    tech: ["TypeScript", "Next.js", "Gemini 2.0 Flash", "Cloud Run"],
+      "Next.js 16 and TypeScript app for logging meals from a photo: an upload flow with in-browser checks, a nutrition breakdown, and a dashboard that totals the day's calories and macros into a health score, with meal history in Cloud Firestore. The analysis route returns sample estimates for now; connecting it to Gemini vision is the next step.",
+    tech: ["TypeScript", "Next.js", "Tailwind CSS", "Firestore"],
     color: "#34d399",
-    category: "ai",
+    category: "web",
   },
   WeatherApp: {
     icon: "\u{1F324}\uFE0F",

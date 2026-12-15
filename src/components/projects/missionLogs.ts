@@ -122,39 +122,40 @@ export const MISSION_LOGS: MissionLog[] = [
   {
     slug: "nutrimind-ai",
     repo: "Nutrimind-AI",
-    kicker: "Web · Applied AI",
+    kicker: "Web · Health",
     brief:
-      "Most people have little idea what's actually on their plate. NutriMind turns one photo of a meal into a nutritional breakdown (items, portions, calories and macros) with a health score and personal recommendations.",
+      "Most people have little idea what's actually on their plate. NutriMind is a web app for logging meals from a photo: upload a picture, get a breakdown of items, calories and macros, and watch the day add up on a dashboard with a health score. The interface, upload checks and meal history are built; the analysis route returns sample estimates for now, while the Gemini vision integration is finished.",
     approach: [
-      "Gemini 2.0 Flash vision identifies the food, estimates portion sizes and computes nutrition from a single photo.",
-      "A dashboard aggregates the day's intake: health score, calories, protein, carbs and fat.",
-      "Meal history is stored in Cloud Firestore.",
-      "Uploads are validated on both client and server (JPG, PNG or WebP, up to 5 MB).",
-      "Built accessible from the start: ARIA labels, keyboard navigation, live regions for AI progress, high-contrast visuals.",
-      "Containerised with Next.js standalone output and deployed on Google Cloud Run.",
+      "Uploads are checked in the browser (JPEG, PNG, WebP or HEIC, up to 5 MB) before anything is sent.",
+      "Analysis runs behind a server route, /api/analyze, so a model API key never has to reach the browser. It returns sample estimates today; Gemini vision is the next step.",
+      "A dashboard totals the day's calories, protein, carbs and fat against daily targets and turns them into a 0–100 health score.",
+      "Meal history is saved to and read from Cloud Firestore.",
+      "Upload progress and errors are announced to screen readers through live regions.",
+      "A Dockerfile built on Next.js standalone output packages it for Google Cloud Run.",
     ],
     hardCall: {
-      title: "Never let the model be a single point of failure",
+      title: "Keep the model behind the server",
       body:
-        "If the Gemini API goes down, a custom heuristic analysis engine takes over so the app still answers. And every Gemini call goes through a server-side route (/api/analyze), so the API key never reaches the browser.",
+        "Calling a vision model straight from the browser is quicker to wire up, but it hands the API key to every visitor. NutriMind sends the photo to its own route instead, so the key stays on the server and the model can be swapped or rate-limited in one place. That route returns sample estimates for now; the Gemini call goes there next.",
     },
     architecture: [
-      { layer: "Client", parts: "Next.js 15 App Router · TypeScript · Tailwind CSS" },
-      { layer: "Server", parts: "/api/analyze · Gemini 2.0 Flash · heuristic fallback" },
+      { layer: "Client", parts: "Next.js 16 App Router · TypeScript · Tailwind CSS" },
+      { layer: "Server", parts: "/api/analyze route · sample estimates (Gemini vision next)" },
       { layer: "Data", parts: "Cloud Firestore (meal history)" },
-      { layer: "Deploy", parts: "Docker standalone build · Google Cloud Run" },
+      { layer: "Deploy", parts: "Docker · Next.js standalone output · Cloud Run" },
     ],
     outcome: [
-      "Stays usable during AI outages thanks to the fallback engine.",
-      "No secret ever ships to the client.",
+      "Upload flow, dashboard and Firestore meal history are in place; the analysis service is the missing piece.",
+      "No secret ships to the client: analysis is server-side by design.",
     ],
     next: [
+      "Connect /api/analyze to Gemini vision for real food recognition.",
       "Google sign-in for private meal tracking.",
       "Water tracking.",
       "Personal calorie and macro goals.",
       "Saving meal photos to Firebase Storage.",
     ],
-    stack: ["TypeScript", "Next.js 15", "Tailwind CSS", "Gemini 2.0 Flash", "Cloud Firestore", "Docker", "Google Cloud Run"],
+    stack: ["TypeScript", "Next.js 16", "Tailwind CSS", "Cloud Firestore", "Docker"],
   },
 ];
 
