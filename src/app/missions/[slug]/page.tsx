@@ -29,12 +29,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = FEATURED.find((f) => f.repo === log.repo)!;
   const url = new URL(`missions/${slug}/`, SITE_URL).href;
   const title = `${log.repo} · Mission log · Vaibhav Gupta`;
+  // Built by ./og.png/route.tsx. Absolute, like the site-wide image in
+  // app/layout.tsx; the page's openGraph replaces the layout's, image included.
+  const image = {
+    url: new URL(`missions/${slug}/og.png`, SITE_URL).href,
+    width: 1200,
+    height: 630,
+    alt: `${log.repo}: ${project.tagline}. Mission log by Vaibhav Gupta`,
+  };
   return {
     title,
     description: `${project.tagline}. ${log.brief}`.slice(0, 300),
     alternates: { canonical: url },
-    openGraph: { title, description: project.tagline, url, type: "article" },
-    twitter: { title, description: project.tagline },
+    openGraph: { title, description: project.tagline, url, type: "article", images: [image] },
+    twitter: { card: "summary_large_image", title, description: project.tagline, images: [image] },
   };
 }
 

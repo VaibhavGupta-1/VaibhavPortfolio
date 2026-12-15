@@ -113,11 +113,23 @@ export default function ScreenGallery({ screens, project }: { screens: ProjectSc
   // An odd number of browser shots: the first one takes the full width.
   const wideFirst = !phone && shots.length % 2 === 1;
 
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+
+  // Fetch the neighbours of the shot on screen, so stepping is instant even
+  // before the strip's lazy images have loaded.
+  const warm = (i: number) => {
+    for (const n of [i - 1, i + 1]) new window.Image().src = shots[(n + shots.length) % shots.length].src.src;
+  };
   const open = (i: number) => {
     setIndex(i);
+    warm(i);
     dialogRef.current?.showModal();
   };
-  const step = (d: number) => setIndex((i) => (i + d + shots.length) % shots.length);
+  const step = (d: number) => {
+    const next = (index + d + shots.length) % shots.length;
+    setIndex(next);
+    warm(next);
+  };
 
   return (
     <>
@@ -177,13 +189,35 @@ export default function ScreenGallery({ screens, project }: { screens: ProjectSc
         }}
       >
         <div className="flex flex-col items-center gap-4 max-w-full">
+          {/* Swipe left or right to step on touch screens; vertical drags
+              still scroll the dialog */}
           <figure
-            className={
+            className={`touch-pan-y select-none ${
               phone ? "h-[min(76svh,760px)] aspect-[9/20]" : "w-[min(92vw,1200px,calc((100svh_-_9rem)*2.2))]"
-            }
+            }`}
+            onPointerDown={(e) => {
+              swipe.current = { x: e.clientX, y: e.clientY };
+            }}
+            onPointerUp={(e) => {
+              const start = swipe.current;
+              swipe.current = null;
+              if (!start) return;
+              const dx = e.clientX - start.x;
+              const dy = e.clientY - start.y;
+              if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+            }}
+            onPointerCancel={() => {
+              swipe.current = null;
+            }}
           >
             <DeviceFrame kind={kind} label={shot.path}>
-              <Image src={shot.src} alt={shot.alt} sizes={phone ? "360px" : "92vw"} className="block w-full h-auto" />
+              <Image
+                src={shot.src}
+                alt={shot.alt}
+                sizes={phone ? "360px" : "92vw"}
+                draggable={false}
+                className="block w-full h-auto"
+              />
             </DeviceFrame>
           </figure>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-mono text-[11px] tracking-[0.2em] uppercase text-zinc-400">

@@ -39,7 +39,9 @@ Tab completes, ↑/↓ walk history, and keyboard focus stays inside the termina
 
 `/missions/<project>/` holds a short case study for each flagship project: the brief, screenshots, the approach, the hardest technical decision, the architecture, the outcome and the stack. They're written from each repo's README and live in [`src/components/projects/missionLogs.ts`](src/components/projects/missionLogs.ts).
 
-The screenshots come from the running apps (the Android ones on a Pixel 8 emulator, NutriMind in Chrome). They're WebP files in [`src/assets/screens/`](src/assets/screens/), listed in [`screens.ts`](src/components/projects/screens.ts), and open full size in a lightbox. Each dossier on the home page previews them and links straight to that project's screens.
+The screenshots come from the running apps (the Android ones on a Pixel 8 emulator, NutriMind in Chrome). They're WebP files in [`src/assets/screens/`](src/assets/screens/), listed in [`screens.ts`](src/components/projects/screens.ts), and open full size in a lightbox (arrow keys, or swipe on a phone). Each dossier on the home page previews them and links straight to that project's screens.
+
+Each mission log also has its own link-preview card (`/missions/<project>/og.png`): the project's name, tagline and two of its screens, so a shared link shows the project rather than a blank card. It's generated at build time from JPEG copies in [`src/assets/og/`](src/assets/og/), because the renderer behind `next/og` doesn't read WebP.
 
 ---
 
@@ -49,10 +51,17 @@ The screenshots come from the running apps (the Android ones on a Pixel 8 emulat
 - **Tailwind CSS v4**
 - **Three.js** with `@react-three/fiber` and `drei`: custom GLSL planet shaders, the orbiting phone, the starfield
 - **Framer Motion** for transitions, **matter-js** (lazy-loaded) for the finale physics
-- **next/og** for the link-preview image, generated at build time
+- **next/og** for the link-preview images (site and per mission), generated at build time
 - **GitHub Actions** → **GitHub Pages**
 
-Performance notes: 3D scenes pause when off screen, reduced-motion users get static versions, and each scene caps its frame delta so animations never jump.
+Performance notes:
+
+- three.js (about 900 KB of JavaScript) isn't loaded with the page: the hero phone starts on the first scroll or once the browser is idle after load, and the project system only when its section is about a screen away.
+- 3D scenes pause when off screen, and each caps its frame delta so animations never jump.
+- CSS animations pause while their section is off screen ([`OffscreenPause`](src/components/utils/OffscreenPause.tsx)), so hidden gradients, SVG glows and dashes don't repaint every frame.
+- The experience orbit turns through a motion value instead of React state, so the slow spin doesn't re-render the component.
+- The intro's name heading isn't animated, which lets Chrome count it as the main content as soon as it paints (LCP about 0.9 s instead of 3 s on a throttled phone profile).
+- Reduced-motion visitors get static versions throughout.
 
 ---
 
@@ -61,9 +70,10 @@ Performance notes: 3D scenes pause when off screen, reduced-motion users get sta
 ```text
 src/
 ├── assets/screens/            # project screenshots (WebP), one folder per project
+├── assets/og/                 # JPEG copies used by the mission link-preview cards
 ├── app/
 │   ├── page.tsx               # the whole one-page portfolio
-│   ├── missions/[slug]/       # case-study pages (static params)
+│   ├── missions/[slug]/       # case-study pages (static params) and their og.png cards
 │   ├── og.png/                # link-preview image (route handler)
 │   ├── not-found.tsx          # "Lost in deep space" 404
 │   ├── sitemap.ts · robots.ts
