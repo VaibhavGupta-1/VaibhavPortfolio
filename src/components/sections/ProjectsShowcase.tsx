@@ -7,6 +7,8 @@ import { FEATURED } from "@/components/projects/featured";
 import Link from "next/link";
 import { useGitHubRepos, GITHUB_USERNAME } from "@/lib/github";
 import { missionByRepo } from "@/components/projects/missionLogs";
+import { screensFor } from "@/components/projects/screens";
+import { ScreensPeek } from "@/components/projects/ScreenGallery";
 import { Corners } from "@/components/ui/SectorPanel";
 
 /*
@@ -38,6 +40,7 @@ export default function ProjectsShowcase() {
   const live = repos.find((r) => r.name === project.repo);
   const totalRepos = repos.length;
   const log = missionByRepo(project.repo);
+  const screens = screensFor(project.repo);
 
   return (
     <div className="sector-panel !p-0 overflow-hidden">
@@ -120,8 +123,8 @@ export default function ProjectsShowcase() {
                 transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 className="relative p-5 md:p-6 flex flex-col gap-4"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                  <div className="min-w-0">
                     <p className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: project.color }}>
                       Mission {project.code} · {project.worldType}
                     </p>
@@ -129,11 +132,8 @@ export default function ProjectsShowcase() {
                       {project.repo}
                     </h3>
                   </div>
-                  {live && live.stars > 0 && (
-                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-xs text-zinc-300">
-                      <span className="text-amber-300" aria-hidden="true">★</span> {live.stars}
-                      <span className="sr-only">GitHub stars</span>
-                    </span>
+                  {log && screens && (
+                    <ScreensPeek screens={screens} href={`/missions/${log.slug}/#screens`} project={project.repo} color={project.color} />
                   )}
                 </div>
 
@@ -151,6 +151,12 @@ export default function ProjectsShowcase() {
                   {project.badge && (
                     <span className="rounded-md px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-amber-200 bg-amber-400/10 border border-amber-300/25">
                       🏆 {project.badge}
+                    </span>
+                  )}
+                  {live && live.stars > 0 && (
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white/[0.05] px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-zinc-300">
+                      <span className="text-amber-300" aria-hidden="true">★</span> {live.stars}
+                      <span className="sr-only">GitHub stars</span>
                     </span>
                   )}
                 </div>

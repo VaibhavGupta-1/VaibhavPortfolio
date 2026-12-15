@@ -724,3 +724,48 @@ section[id] {
 @media (prefers-reduced-motion: reduce) {
   .orbit-sweep, .orbit-sat, .orbit-arc { animation: none; }
 }
+
+/* ── Screenshot lightbox (components/projects/ScreenGallery.tsx) ── */
+@layer components {
+  .screen-lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 24px 16px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  /* margin: auto centres without pushing tall content out of reach */
+  .screen-lightbox[open] { display: flex; }
+  .screen-lightbox[open] > * { margin: auto; }
+  .screen-lightbox::backdrop {
+    background: rgba(1, 4, 3, 0.88);
+    backdrop-filter: blur(6px);
+  }
+  .screen-nav {
+    min-width: 2.5rem;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 3px;
+    color: #d4d4d8;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .screen-nav:hover,
+  .screen-nav:focus-visible {
+    border-color: color-mix(in srgb, var(--c, #3ddc84) 55%, transparent);
+    color: #fff;
+  }
+}
+
+/* No page scrolling behind an open lightbox */
+html:has(.screen-lightbox[open]) {
+  overflow: hidden;
+}

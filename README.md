@@ -37,7 +37,9 @@ Tab completes, ↑/↓ walk history, and keyboard focus stays inside the termina
 
 ### Mission logs
 
-`/missions/<project>/` holds a short case study for each flagship project: the brief, the approach, the hardest technical decision, the architecture, the outcome and the stack. They're written from each repo's README and live in [`src/components/projects/missionLogs.ts`](src/components/projects/missionLogs.ts).
+`/missions/<project>/` holds a short case study for each flagship project: the brief, screenshots, the approach, the hardest technical decision, the architecture, the outcome and the stack. They're written from each repo's README and live in [`src/components/projects/missionLogs.ts`](src/components/projects/missionLogs.ts).
+
+The screenshots come from the running apps (the Android ones on a Pixel 8 emulator, NutriMind in Chrome). They're WebP files in [`src/assets/screens/`](src/assets/screens/), listed in [`screens.ts`](src/components/projects/screens.ts), and open full size in a lightbox. Each dossier on the home page previews them and links straight to that project's screens.
 
 ---
 
@@ -58,6 +60,7 @@ Performance notes: 3D scenes pause when off screen, reduced-motion users get sta
 
 ```text
 src/
+├── assets/screens/            # project screenshots (WebP), one folder per project
 ├── app/
 │   ├── page.tsx               # the whole one-page portfolio
 │   ├── missions/[slug]/       # case-study pages (static params)
@@ -67,7 +70,7 @@ src/
 │   └── layout.tsx             # metadata, JSON-LD, fonts, analytics
 ├── components/
 │   ├── canvas/                # hero phone scene and its screen texture
-│   ├── projects/              # solar system, featured data, mission logs
+│   ├── projects/              # solar system, featured data, mission logs, screens
 │   ├── sections/              # page sections
 │   ├── space/                 # background, warp, terminal, aliens, finale
 │   └── ui/                    # sector panels, orbital timeline, buttons
@@ -109,7 +112,7 @@ The site can report page views and a few events to [Umami](https://umami.is), wh
 4. In this repo, open **Settings → Secrets and variables → Actions → Variables** and add `UMAMI_WEBSITE_ID` with that id. If you self-host Umami, also add `UMAMI_SRC` with your script URL.
 5. Re-run the deploy workflow.
 
-Events tracked: `resume-open`, `project-source`, `mission-log-open`, `terminal-open`, `terminal-command` (command name only, never free text), `warp` and `alien-takeover`. Visitors with Do Not Track on are skipped.
+Events tracked: `resume-open`, `project-source`, `mission-log-open`, `screens-open`, `terminal-open`, `terminal-command` (command name only, never free text), `warp` and `alien-takeover`. Visitors with Do Not Track on are skipped.
 
 ---
 

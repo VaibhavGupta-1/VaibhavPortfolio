@@ -5,6 +5,8 @@ import SpaceBackground from "@/components/space/SpaceBackground";
 import { Corners } from "@/components/ui/SectorPanel";
 import { FEATURED } from "@/components/projects/featured";
 import { MISSION_LOGS, missionBySlug } from "@/components/projects/missionLogs";
+import ScreenGallery from "@/components/projects/ScreenGallery";
+import { screensFor } from "@/components/projects/screens";
 import { SITE_URL } from "@/lib/site";
 
 /*
@@ -57,9 +59,21 @@ function Planet({ colors, ring }: { colors: [string, string, string]; ring?: boo
   );
 }
 
-function Module({ label, color, children, className = "" }: { label: string; color: string; children: React.ReactNode; className?: string }) {
+function Module({
+  label,
+  color,
+  children,
+  className = "",
+  id,
+}: {
+  label: string;
+  color: string;
+  children: React.ReactNode;
+  className?: string;
+  id?: string;
+}) {
   return (
-    <section className={`ship-module !min-h-0 ${className}`} style={{ "--c": color } as React.CSSProperties}>
+    <section id={id} className={`ship-module !min-h-0 ${className}`} style={{ "--c": color } as React.CSSProperties}>
       <span className="mod-corner left-2 top-2 border-l border-t" />
       <span className="mod-corner right-2 top-2 border-r border-t" />
       <span className="mod-corner left-2 bottom-2 border-l border-b" />
@@ -90,6 +104,7 @@ export default async function MissionPage({ params }: Props) {
   const prev = MISSION_LOGS[(i - 1 + MISSION_LOGS.length) % MISSION_LOGS.length];
   const next = MISSION_LOGS[(i + 1) % MISSION_LOGS.length];
   const color = project.color;
+  const screens = screensFor(log.repo);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -159,6 +174,12 @@ export default async function MissionPage({ params }: Props) {
           <Module label="Brief" color={color} className="md:col-span-2">
             <p className="text-[15px] md:text-base text-zinc-200 leading-relaxed">{log.brief}</p>
           </Module>
+
+          {screens && (
+            <Module label="Screens" color={color} className="md:col-span-2" id="screens">
+              <ScreenGallery screens={screens} project={log.repo} />
+            </Module>
+          )}
 
           <Module label="Approach" color={color} className="md:col-span-2">
             <Bullets items={log.approach} />
