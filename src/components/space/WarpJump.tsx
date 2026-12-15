@@ -10,12 +10,19 @@ import { prefersReducedMotion } from "@/lib/spaceEvents";
  * and clear on arrival.
  *
  * Triggered by clicking any link marked data-warp (href="#section"), or by
- * the space:warp event. With reduced motion it's a plain scroll.
+ * the space:warp event. With reduced motion it's a plain jump.
+ *
+ * Timing runs on the animation frames' own clock, starting at the first
+ * frame. Browsers stamp a frame with the time it began, which is often a
+ * moment *before* the click that asked for it (Safari does this, and so
+ * does Chrome on a busy page). Measuring from the click instead gave the
+ * first frame a negative time, every star's radius became NaN, and only
+ * the flash was left on screen.
  */
 
 const ACCEL = 0.85; // s, speeding up
 const DECEL = 0.75; // s, arriving
-const STARS = 460;
+const MAX_DPR = 1.5;
 
 type Star = { a: number; r: number; v: number; w: number; tint: number };
 const TINTS = ["#ffffff", "#c9ffe2", "#3ddc84", "#5eead4"];
@@ -37,30 +44,34 @@ export default function WarpJump() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d")!;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
     let raf = 0;
     let running = false;
 
     const warp = (id: string) => {
       if (!document.getElementById(id)) return;
       if (prefersReducedMotion()) {
-        document.getElementById(id)!.scrollIntoView({ block: "start" });
+        jump(id);
         return;
       }
       if (running) return;
       running = true;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
+      // The canvas is fixed to the viewport (inset-0), so its own box is the
+      // visible area, also on phones where the toolbars resize the viewport.
+      const W = canvas.clientWidth || window.innerWidth;
+      const H = canvas.clientHeight || window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
       canvas.style.visibility = "visible";
       const cx = W / 2;
       const cy = H / 2;
       const maxR = Math.hypot(cx, cy);
-      const stars: Star[] = Array.from({ length: STARS }, () => ({
+      // About 460 streaks on a laptop screen, fewer on a phone
+      const count = Math.round(Math.min(460, Math.max(220, (W * H) / 2800)));
+      const stars: Star[] = Array.from({ length: count }, () => ({
         a: Math.random() * Math.PI * 2,
         r: Math.random() * maxR,
         v: 0.6 + Math.random() * 0.8,
@@ -68,24 +79,28 @@ export default function WarpJump() {
         tint: Math.floor(Math.random() * TINTS.length),
       }));
 
-      const t0 = performance.now();
+      let start = -1;
+      let last = 0;
       let jumped = false;
-      let last = t0;
 
       const frame = (now: number) => {
-        const t = (now - t0) / 1000;
-        const dt = Math.min((now - last) / 1000, 1 / 20);
+        if (start < 0) start = last = now;
+        const t = (now - start) / 1000;
+        const dt = Math.min(Math.max((now - last) / 1000, 0), 1 / 20);
         last = now;
         // speed 0 → 1 while accelerating, 1 → 0 arriving
         const speed = t < ACCEL ? Math.pow(t / ACCEL, 1.5) : Math.max(0, 1 - (t - ACCEL) / DECEL);
-        const dim = t < ACCEL ? Math.min(1, t / ACCEL) * 0.88 : Math.max(0, 1 - (t - ACCEL) / DECEL) * 0.88;
+        const dim = (t < ACCEL ? t / ACCEL : Math.max(0, 1 - (t - ACCEL) / DECEL)) * 0.88;
 
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
         ctx.fillStyle = `rgba(2, 6, 4, ${dim})`;
         ctx.fillRect(0, 0, W, H);
 
+        // Streaks add up where they overlap, so the tunnel glows toward its centre
+        ctx.globalCompositeOperation = "lighter";
         ctx.lineCap = "round";
+        const fadeOut = t < ACCEL ? 1 : speed + 0.2;
         for (const s of stars) {
           s.r += (40 + speed * 2600 * s.v) * dt * (0.15 + s.r / maxR);
           if (s.r > maxR) {
@@ -97,7 +112,7 @@ export default function WarpJump() {
           const sin = Math.sin(s.a);
           const r0 = Math.max(0, s.r - len);
           ctx.strokeStyle = TINTS[s.tint];
-          ctx.globalAlpha = Math.min(1, 0.45 + speed) * Math.min(1, s.r / 40) * (t < ACCEL ? 1 : speed + 0.2);
+          ctx.globalAlpha = Math.min(1, 0.45 + speed) * Math.min(1, s.r / 40) * fadeOut;
           ctx.lineWidth = s.w * (0.6 + speed);
           ctx.beginPath();
           ctx.moveTo(cx + cos * r0, cy + sin * r0);
@@ -105,6 +120,7 @@ export default function WarpJump() {
           ctx.stroke();
         }
         ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
 
         // The flash that covers the jump
         const flash = Math.max(0, 1 - Math.abs(t - ACCEL) / 0.14);
@@ -158,7 +174,7 @@ export default function WarpJump() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 w-screen h-screen z-[80] pointer-events-none"
+      className="fixed inset-0 w-full h-full z-[80] pointer-events-none"
       style={{ visibility: "hidden" }}
     />
   );
