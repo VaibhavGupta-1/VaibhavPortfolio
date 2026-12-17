@@ -202,7 +202,7 @@ function FlightLog({ i }: { i: number }) {
   const rows = [
     { k: "Public repos", v: repos.length ? String(repos.length) : "25+" },
     { k: "Hackathon", v: "Top 5", sub: "of 740+ teams" },
-    { k: "CGPA", v: "8.11" },
+    { k: "CGPA", v: "8" },
     { k: "Current mission", v: "JKW", sub: "industrial AGV apps" },
   ];
   return (

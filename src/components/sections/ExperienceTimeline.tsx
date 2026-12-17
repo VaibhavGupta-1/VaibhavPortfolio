@@ -17,7 +17,7 @@ const verifiedTimelineNodes: TimelineNode[] = [
   {
     id: 1,
     title: "Novustrana",
-    date: "Mar 2026 - Jun 2026",
+    date: "Mar 2026 - Jul 2026",
     content:
       "Mobile Developer Intern. Developed and enhanced Android applications using Kotlin and Jetpack Compose. Executed modern UI components, score visualization screens, and seamless Firebase integration. Built intelligent data handling features including resume and LinkedIn data parsing with auto-fill functionality and fallback manual input to reduce onboarding friction.",
     category: "Experience",

@@ -134,6 +134,6 @@ Dark deep-space palette with a single green accent (`#3ddc84`), Space Grotesk fo
 
 ## Contact
 
-- **LinkedIn:** [Vaibhav Gupta](https://www.linkedin.com/in/vaibhav-gupta-5404ba302/)
+- **LinkedIn:** [Vaibhav Gupta](https://www.linkedin.com/in/vaibhav-gupta19/)
 - **GitHub:** [@VaibhavGupta-1](https://github.com/VaibhavGupta-1)
 - **Email:** vg1992005@gmail.com

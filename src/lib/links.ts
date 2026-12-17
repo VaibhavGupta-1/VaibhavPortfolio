@@ -4,4 +4,4 @@ export const RESUME_URL =
 
 export const GITHUB_URL = "https://github.com/VaibhavGupta-1";
 export const INSTAGRAM_URL = "https://www.instagram.com/vaibhav_gupta777/";
-export const LINKEDIN_URL = "https://www.linkedin.com/in/vaibhav-gupta-5404ba302/";
+export const LINKEDIN_URL = "https://www.linkedin.com/in/vaibhav-gupta19/";

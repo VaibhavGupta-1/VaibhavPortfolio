@@ -18,7 +18,7 @@ export default function AboutSection() {
       <div className="lg:col-span-7 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-4">
           <p className="text-sm md:text-base text-zinc-300 leading-relaxed font-sans">
-            I am a Computer Science & Engineering undergraduate specializing in Data Science at ABES Engineering College (CGPA: 8.11). As an Android & AI Engineer, my passion lies at the intersection of native mobile architecture and software intelligence.
+            I am a Computer Science & Engineering undergraduate specializing in Data Science at ABES Engineering College (CGPA: 8). As an Android & AI Engineer, my passion lies at the intersection of native mobile architecture and software intelligence.
           </p>
           <p className="text-sm md:text-base text-zinc-300 leading-relaxed font-sans">
             I specialize in crafting reactive, performant, and clean-architecture Android applications using Kotlin, Jetpack Compose, Coroutines, Flow, Hilt, and Room DB. Concurrently, I integrate generative AI cognitive pipelines (leveraging Gemini, Groq, and custom inference SDKs) to ship truly adaptive mobile features.
@@ -39,7 +39,7 @@ export default function AboutSection() {
           </div>
           <div className="flex items-center gap-4 text-right sm:text-right">
             <div>
-              <span className="text-xs font-mono font-bold text-[var(--accent)]">CGPA 8.11</span>
+              <span className="text-xs font-mono font-bold text-[var(--accent)]">CGPA 8</span>
               <p className="text-[10px] text-zinc-500 uppercase tracking-wider font-mono">2023 — 2027</p>
             </div>
           </div>

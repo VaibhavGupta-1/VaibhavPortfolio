@@ -88,7 +88,7 @@ export default function ContactSection() {
                   </svg>
                 </a>
                 <a
-                  href="https://www.linkedin.com/in/vaibhav-gupta-5404ba302/"
+                  href="https://www.linkedin.com/in/vaibhav-gupta19/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-10 h-10 rounded-xl bg-zinc-900/50 border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-[var(--accent-alt)] hover:border-[var(--accent-alt)]/30 hover:shadow-[0_0_12px_rgba(34,211,238,0.15)] transition-all duration-300"
